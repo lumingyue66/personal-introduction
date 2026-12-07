@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需求模糊态</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#121219;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden}
+.heading{position:absolute;inset:0 0 auto;text-align:center}
+.eyebrow{margin:7px 0 0;color:#8f7acc;font-size:14px;line-height:28px;letter-spacing:2px}
+h1{margin:20px 0 0;font-size:46px;line-height:65px;font-weight:600;letter-spacing:-1px}
+.definition{margin:28px 0 0;color:#696969;font-size:21px;line-height:32px}
+.definition strong{font-weight:600}
+.scene{position:absolute;left:0;top:290px;width:1233px;height:762px;overflow:hidden;border-radius:36px;background:radial-gradient(ellipse at 98% 2%,#9ce6ff 0,transparent 51%),radial-gradient(ellipse at 28% 99%,#efc9ee 0,transparent 55%),linear-gradient(125deg,#ded2fa,#bacbfa 54%,#7d9cec)}
+.scene-light{position:absolute;left:720px;top:245px;width:800px;height:360px;border-top:2px solid #e1c7ff66;border-radius:50%;transform:rotate(-47deg);box-shadow:0 -8px 30px #e4c9ff50}
+.glass{position:absolute;left:98px;top:79px;width:1038px;height:605px;padding:16px;border:2px solid #ffffffed;border-radius:28px;background:#ffffff33;box-shadow:0 19px 55px #737aa81c}
+.conversation{position:relative;height:428px;background:#fff;border-radius:16px;overflow:hidden}
+.question{position:absolute;right:89px;top:31px;padding:13px 15px;border-radius:28px;background:#000;color:white;font-size:16px;line-height:22px;white-space:nowrap}
+.reply{position:absolute;left:92px;top:135px;width:819px;font-size:19px;line-height:28px;color:#080808}
+.reply p{margin:0;white-space:nowrap}
+.reply h2{margin:9px 0 17px;font-size:19px;line-height:28px;font-weight:600}
+.adjustments{height:179px;padding:15px 22px;border:1px solid #a78cde;border-radius:11px;background:linear-gradient(110deg,#f7f5fb,#fafbff);box-shadow:inset -1px 0 #9bdded}
+.adjustment{display:flex;align-items:center;gap:10px;height:39px;font-size:16px;line-height:24px;color:#79777f}
+.done{color:#59bca5;font-size:20px;line-height:1}
+.pending{display:block;flex-shrink:0;width:13px;height:13px;border:1.5px solid transparent;border-top-color:#a3a0ab;border-left-color:#d5d2dc;border-radius:50%;animation:pending-spin 1s linear infinite}
+@keyframes pending-spin{from{transform:rotate(25deg)}to{transform:rotate(385deg)}}
+@media(prefers-reduced-motion:reduce){.pending{animation:none;transform:rotate(25deg)}}
+.logic-panel{position:relative;height:133px;margin-top:6px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center}
+.logic-panel svg{width:780px;height:95px}
+.logic-node{fill:#fafafa;stroke:#f0f0f2;stroke-width:1}
+.logic-active{fill:#81818b;stroke:#74747d}
+.logic-text{font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:16px;fill:#94949c}
+.logic-text-active{fill:#fff}
+.logic-edge{stroke:#8c8d95;stroke-width:1;fill:none}
+.copy{position:absolute;left:1379px;top:395px;width:621px}
+.copy h2{margin:0;white-space:nowrap;font-size:36px;line-height:46px;font-weight:400;letter-spacing:-1px}
+.intro{margin:8px 0 0;font-size:20px;line-height:30px;color:#111}
+.points{margin-top:67px}
+.point{min-height:104px;padding:14px 0;border-bottom:1px solid #f1f1f3;display:flex;flex-direction:column;justify-content:center}
+.point.is-expanded{min-height:119px;justify-content:center;padding:14px 0}
+.point h3{margin:0;font-size:20px;line-height:30px;font-weight:600;color:#262631}
+.point p{margin:9px 0 0;font-size:18px;line-height:29px;color:#99979f;white-space:normal;overflow-wrap:break-word}
+.point p[hidden]{display:none}
+.point-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.point-trigger:focus-visible{outline:2px solid #9870ee;outline-offset:4px}
+.reply>p{min-height:28px}
+.reply.is-streaming>p::after{content:"";display:inline-block;width:2px;height:19px;margin-left:3px;vertical-align:-3px;background:#888;animation:stream-caret .8s steps(1) infinite}
+.reply h2,.adjustments,.adjustment{transition:opacity 250ms ease,translate 250ms ease}
+.stream-hidden{opacity:0;translate:0 5px;pointer-events:none}
+.adjustment>.done,.adjustment>.pending{flex:0 0 16px;width:16px;height:16px;aspect-ratio:1 / 1}
+@keyframes stream-caret{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.reply>p::after{display:none}.reply h2,.adjustments,.adjustment{transition:none}}
+
+/* Layout follows the 2000px reference canvas: left-aligned heading, holographic frame, explanation list. */
+.heading{left:146px;right:auto;text-align:left}
+.eyebrow{margin:9px 0 0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{margin:23px 0 0;color:#16161f;font-size:46px;line-height:62px;font-weight:400;letter-spacing:0}
+.definition{margin:30px 0 0;color:#56575f;font-size:20px;line-height:28px}
+.definition strong{font-weight:400}
+.scene{left:113px;top:292px;width:1083px;height:646px;border-radius:40px;
+  background:
+    radial-gradient(ellipse 9% 34% at 0% 30%,#5a7cf0 0,transparent 100%),
+    radial-gradient(ellipse 7% 20% at 0% 62%,#ffc9dc 0,transparent 100%),
+    radial-gradient(ellipse 9% 22% at 0% 86%,#4fc9e6 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 40% 0%,#7fa4f4 0,transparent 100%),
+    radial-gradient(ellipse 22% 9% at 88% 0%,#7fe3ee 0,transparent 100%),
+    radial-gradient(ellipse 12% 30% at 100% 35%,#86e0ef 0,transparent 100%),
+    radial-gradient(ellipse 24% 9% at 50% 100%,#8eb4f2 0,transparent 100%),
+    linear-gradient(100deg,#9c95f2 0%,#bfc4f6 35%,#c7d3f8 60%,#b4a6f0 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 40% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.scene-light{display:none}
+.glass{left:20px;top:20px;width:1043px;height:606px;padding:15px;border:3px solid #fff;border-radius:30px;background:#ffffff3d;box-shadow:none}
+.conversation{height:430px;border-radius:14px}
+.question{right:91px;top:32px;padding:12px 14px;font-size:15px}
+.reply{left:92px;top:136px;width:823px;font-size:19px}
+.reply h2{margin:9px 0 18px}
+.adjustments{height:178px;padding:14px 22px;border:1.5px solid transparent;
+  background:linear-gradient(110deg,#f6f5fb,#f7f7fd) padding-box,linear-gradient(110deg,#a890e3,#9cd8f2) border-box;box-shadow:none}
+.logic-panel{height:133px;margin-top:7px;border-radius:14px}
+.copy{left:1267px;top:400px;width:590px}
+.copy h2{font-size:34px;line-height:46px;font-weight:400;letter-spacing:0;color:#16161f}
+.intro{margin:6px 0 0;font-size:18px;line-height:30px;color:#25252d}
+.points{margin-top:20px}
+.point{min-height:83px;padding:12px 0;border-bottom:1px solid #ececf0}
+.point.is-expanded{min-height:93px;padding:12px 0}
+.point h3{font-size:19px;line-height:28px;color:#24242c}
+.point p{margin:8px 0 0;font-size:17px;line-height:26px;color:#8e8e96}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   A vague ask arrives → Lulu restates it as concrete intent → the adjustment checklist works
+   through item by item, while the logic strip below lights the reasoning path in step. */
+.adjustment{transition:color .4s ease}
+.adjustment.is-done{color:#2f2f37}
+.adjustment .done{animation:check-in .5s var(--sd-spring) both}
+@keyframes check-in{from{transform:scale(.3);opacity:0}}
+.logic-panel rect,.logic-panel text{transition:fill .5s ease,stroke .5s ease,opacity .5s ease}
+.sd-armed .logic-panel .logic-step:not(.is-lit) rect{fill:#fafafa;stroke:#f0f0f2}
+.sd-armed .logic-panel .logic-step:not(.is-lit) text{fill:#c4c4cc}
+.logic-step.is-lit rect.logic-node{fill:#f3f0ff;stroke:#c9bdf7}
+.logic-step.is-lit text:not(.logic-text-active){fill:#5a4bd1}
+.logic-edge path{transition:opacity .5s ease}
+.sd-armed .logic-edge path:not(.is-lit){opacity:.12}
+@media(prefers-reduced-motion:reduce){.adjustment .done{animation:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">需求模糊态</p>
+    <h1>把模糊表达翻译成可以执行的设计任务</h1>
+    <p class="definition"><strong>状态定义：</strong>用户使用口语、省略关键条件，或尚未确定设计方向。</p>
+  </header>
+  <section class="scene" aria-label="将模糊需求理解为具体设计调整">
+    <div class="scene-light" aria-hidden="true"></div>
+    <div class="glass">
+      <article class="conversation">
+        <div class="question" data-sd="pop">这个页面有点挤，帮我清爽一点。</div>
+        <section class="reply">
+          <p data-type>我理解为优化信息密度和层级。我会先调整模块间距、弱化次要信息、保留现有功能与字段。</p>
+          <h2 data-sd>本次调整</h2>
+          <div class="adjustments" data-sd>
+            <div class="adjustment" data-sd="left"><svg class="done" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.66795 8L7.00132 10.3334L11.668 5.66671" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="#00BA73"/></svg>间距</div>
+            <div class="adjustment" data-sd="left"><span class="pending" aria-hidden="true"></span>信息层级</div>
+            <div class="adjustment" data-sd="left"><span class="pending" aria-hidden="true"></span>次要信息样式</div>
+            <div class="adjustment" data-sd="left"><span class="pending" aria-hidden="true"></span>图片排版</div>
+          </div>
+        </section>
+      </article>
+      <section class="logic-panel" aria-label="模糊指令经过上下文理解和猜错代价判断，高代价先澄清，再可控交付">
+        <svg viewBox="0 0 780 95" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模糊指令、上下文理解、猜错代价、较高、澄清、可控、交付">
+          <defs><marker id="logic-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#8c8d95"/></marker></defs>
+          <g class="logic-edge" marker-end="url(#logic-arrow)">
+            <path d="M112 47H135"/><path d="M265 47H290"/><path d="M400 47H425"/><path d="M492 47H516"/>
+            <path d="M673 47H697"/>
+            <path d="M412 47V83H640V71"/><path d="M549 23V15H732V28"/>
+          </g>
+          <g class="logic-text" text-anchor="middle" dominant-baseline="middle">
+            <g class="logic-step"><rect class="logic-node" x="2" y="30" width="110" height="36" rx="3"/><text x="57" y="48">模糊指令</text></g>
+            <g class="logic-step"><rect class="logic-node" x="136" y="30" width="129" height="36" rx="3"/><text x="200" y="48">上下文理解</text></g>
+            <g class="logic-step"><rect class="logic-node" x="291" y="30" width="109" height="36" rx="3"/><text x="345" y="48">猜错代价</text></g>
+            <g class="logic-step"><rect class="logic-active" x="426" y="30" width="66" height="33" rx="2"/><text class="logic-text-active" x="459" y="47">较高</text></g>
+            <g class="logic-step"><rect class="logic-active" x="517" y="30" width="65" height="33" rx="2"/><text class="logic-text-active" x="549" y="47">澄清</text></g>
+            <g class="logic-step"><rect class="logic-node" x="606" y="30" width="67" height="36" rx="3"/><text x="639" y="48">可控</text></g>
+            <g class="logic-step"><rect class="logic-node" x="698" y="30" width="68" height="36" rx="3"/><text x="732" y="48">交付</text></g>
+          </g>
+        </svg>
+      </section>
+    </div>
+  </section>
+  <aside class="copy">
+    <h2>按需澄清，非一次性提供完善信息</h2>
+    <p class="intro">在反问造成的打断与误解造成的返工之间取得平衡。</p>
+    <div class="points">
+      <section class="point"><h3>先译意图</h3><p>结合当前页面、选中对象与前文理解真实任务，把口语转成具体设计动作。</p></section>
+      <section class="point"><h3>说明合理假设</h3><p>可逆且影响较小时，简短说明自己的理解，先产出可预览方案供用户纠偏。</p></section>
+      <section class="point"><h3>高代价才追问</h3><p>平台、角色、页面范围等会显著影响结果的条件不清时，只询问必要缺口。</p></section>
+      <section class="point"><h3>对齐后继续</h3><p>选项式澄清与自由补充并存；保留已有材料和任务上下文，避免回答后重新开始。</p></section>
+    </div>
+  </aside>
+</main>
+<script>
+const explanationPoints = [...document.querySelectorAll(".copy .point")];
+function expandExplanation(activePoint) {
+  explanationPoints.forEach((point) => {
+    const expanded = point === activePoint;
+    point.classList.toggle("is-expanded", expanded);
+    point.querySelector("button").setAttribute("aria-expanded", String(expanded));
+    point.querySelector("p").hidden = !expanded;
+  });
+}
+explanationPoints.forEach((point, index) => {
+  const heading = point.querySelector("h3");
+  const description = point.querySelector("p");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "point-trigger";
+  button.textContent = heading.textContent;
+  description.id = `explanation-${index}`;
+  button.setAttribute("aria-controls", description.id);
+  heading.replaceChildren(button);
+  point.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") expandExplanation(point);
+  });
+  button.addEventListener("focus", () => expandExplanation(point));
+  button.addEventListener("click", () => expandExplanation(point));
+});
+expandExplanation(explanationPoints[0]);
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, html, type }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const rows = [...document.querySelectorAll(".adjustment")];
+  const steps = [...document.querySelectorAll(".logic-step")];
+  const edges = [...document.querySelectorAll(".logic-edge path")];
+  const checkIcon = rows[0].firstElementChild.outerHTML;
+  const spinIcon = '<span class="pending" aria-hidden="true"></span>';
+  // Every row starts pending; the authored frame keeps only the first one done.
+  rows.forEach((row) => html(row, row.innerHTML.replace(row.firstElementChild.outerHTML, spinIcon)));
+  // Path through the strip: node → edge → node …; the clarify branch loops back over the top.
+  const light = (time, step, edge) => at(time, () => { on(steps[step], "is-lit"); if (edge != null) on(edges[edge], "is-lit"); });
+
+  at(250, () => show($(".question")));
+  light(500, 0);
+  light(1000, 1, 0);
+  const restate = type($(".reply > p"), 1100, { speed: 22 });
+  light(1600, 2, 1);
+  light(2200, 3, 2);
+  light(2700, 4, 3);
+  at(1300 + restate, () => show($(".reply h2")));
+  at(1500 + restate, () => show($(".adjustments")));
+  rows.forEach((row, index) => at(1650 + restate + index * 140, () => show(row)));
+  rows.forEach((row, index) => at(2400 + restate + index * 650, () => {
+    html(row, row.innerHTML.replace(spinIcon, checkIcon));
+    on(row, "is-done");
+  }));
+  // Once the checklist completes, the remaining nodes (可控, 交付) and their edges light up.
+  light(2400 + restate + 3 * 650 + 300, 5, 5);
+  light(2400 + restate + 3 * 650 + 700, 6, 6);
+  at(2400 + restate + 3 * 650 + 700, () => on(edges[4], "is-lit"));
+}, { loop: 13000 });
+</script>
+</body>
+</html>

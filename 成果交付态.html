@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成果交付态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b24;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden;background:#fff}
+
+/* Heading */
+.heading{position:absolute;left:146px;top:0}
+.eyebrow{margin:9px 0 0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{margin:23px 0 0;color:#16161f;font-size:46px;line-height:62px;font-weight:400}
+.definition{margin:30px 0 0;color:#56575f;font-size:20px;line-height:28px}
+
+/* Holographic frame: the whole inside is translucent, unlike the other states */
+.scene{position:absolute;left:113px;top:292px;width:1083px;height:646px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(ellipse 9% 34% at 0% 30%,#5a7cf0 0,transparent 100%),
+    radial-gradient(ellipse 7% 20% at 0% 62%,#ffc9dc 0,transparent 100%),
+    radial-gradient(ellipse 9% 22% at 0% 86%,#4fc9e6 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 40% 0%,#7fa4f4 0,transparent 100%),
+    radial-gradient(ellipse 22% 9% at 88% 0%,#7fe3ee 0,transparent 100%),
+    radial-gradient(ellipse 12% 30% at 100% 35%,#86e0ef 0,transparent 100%),
+    radial-gradient(ellipse 24% 9% at 50% 100%,#8eb4f2 0,transparent 100%),
+    linear-gradient(100deg,#9c95f2 0%,#bfc4f6 35%,#c7d3f8 60%,#b4a6f0 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 40% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.glass{position:absolute;left:20px;top:20px;width:1043px;height:606px;overflow:hidden;border:3px solid #fff;border-radius:30px;
+  background:
+    radial-gradient(ellipse 50% 30% at 70% 28%,#d9f6fbcc 0,transparent 100%),
+    radial-gradient(ellipse 45% 35% at 18% 85%,#e2d7fbcc 0,transparent 100%),
+    linear-gradient(160deg,#cfe4fbcc,#c8d9f8bb 45%,#bdb6f2cc)}
+
+/* Chat card runs down behind the task bar and ends flush with its bottom edge (357 + 174 = 531)
+   (scene coordinates = page - 113/292) */
+.chat{position:absolute;left:150px;top:44px;width:742px;height:487px;padding:0;border:1px solid #ffffffcc;border-radius:20px;background:#fff;box-shadow:0 18px 44px #5f6bc81a,0 2px 6px #5f6bc80d}
+.question{position:absolute;right:24px;top:22px;margin:0;padding:10px 20px;border-radius:24px 24px 6px 24px;background:#1f2a30;color:#fff;font-size:18px;line-height:30px;box-shadow:0 6px 16px #1f2a3026}
+.reply{position:absolute;left:40px;top:104px;width:660px;color:#2c2c34;font-size:18px;line-height:30px}
+.reply p{margin:0}
+/* Process rows read as quiet metadata: small, grey, the tool call sits in a soft chip. */
+.reply .muted{display:flex;align-items:center;gap:8px;color:#9e9fa8;font-size:16px;line-height:24px}
+.reply svg{flex:none;width:18px;height:18px}
+.reply .thinking{margin-top:20px}
+.reply .tool{display:inline-flex;margin-top:14px;padding:6px 14px 6px 10px;border-radius:10px;background:#f5f5fa}
+.reply .tool + p{margin-top:16px}
+
+/* Task bar */
+.task-bar{position:absolute;left:33px;top:357px;width:977px;height:174px;padding:17px;border:2px solid #ffffffd9;border-radius:87px;
+  background:linear-gradient(180deg,#ffffff73,#ffffff3d);box-shadow:0 16px 44px #6f7bd824,inset 0 1px 0 #fff}
+.task-pill{display:flex;align-items:center;height:136px;padding:0 36px;border-radius:70px;background:#fff;white-space:nowrap;font-size:24px;line-height:34px;color:#43444c;
+  box-shadow:0 4px 14px #5f6bc812}
+.task-pill b{color:#16161f;font-weight:600}
+.task-pill .summary{margin-left:14px}
+.task-pill .count{margin-left:2px;color:#8b8c94;font-variant-numeric:tabular-nums}
+/* A hairline separates the status from the step list. */
+.task-pill .count::after{content:"";display:inline-block;width:1.5px;height:30px;margin:0 0 0 28px;vertical-align:-7px;background:#ececf2;border-radius:1px}
+.task-step{display:flex;align-items:center;gap:9px}
+.task-step + .task-step{margin-left:30px}
+.task-pill .count + .task-step{margin-left:28px}
+.task-step svg{width:26px;height:26px}
+.task-step.pending svg{width:22px;height:22px}
+.task-step.queued{color:#b0b1b9}
+
+/* Copy */
+.copy{position:absolute;left:1267px;top:400px;width:590px}
+.copy h2{margin:0;color:#16161f;font-size:34px;line-height:46px;font-weight:400}
+.intro{margin:6px 0 0;color:#25252d;font-size:18px;line-height:30px}
+.points{margin-top:20px}
+.point{min-height:83px;padding:12px 0;border-bottom:1px solid #ececf0;display:flex;flex-direction:column;justify-content:center}
+.point.is-expanded{min-height:93px}
+.point h3{margin:0;color:#24242c;font-size:19px;line-height:28px;font-weight:600}
+.point p{margin:8px 0 0;color:#8e8e96;font-size:17px;line-height:26px}
+.point p[hidden]{display:none}
+.point-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.point-trigger:focus-visible{outline:2px solid #9870ee;outline-offset:4px}
+
+.spin{animation:delivery-spin 1s linear infinite;transform-origin:center}
+@keyframes delivery-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   The request and the work log play in the chat, then the task bar rises in and its steps
+   complete one after another, ending on the delivered state with a quiet celebration. */
+.task-step svg{transition:transform .5s var(--sd-spring)}
+.task-step.is-flip svg{animation:step-flip .55s var(--sd-spring)}
+@keyframes step-flip{0%{transform:scale(.4) rotate(-40deg);opacity:0}}
+.task-step{transition:color .4s ease}
+.task-step.is-working{color:#43444c}
+.task-step.is-working svg{width:22px;height:22px}
+.task-step.is-complete{color:#43444c}
+.task-step.is-complete svg{width:26px;height:26px}
+/* Done steps settle to a calmer grey so the green checks carry the state. */
+.task-step.is-complete{color:#55565e}
+.count.is-final{color:#10b96f}
+.task-pill{position:relative;overflow:hidden}
+.task-pill::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,transparent 35%,#ffffffcc 50%,transparent 65%) 200% 0/250% 100% no-repeat}
+.task-pill.is-sheen::after{animation:pill-sheen 1.2s var(--sd-ease)}
+@keyframes pill-sheen{to{background-position:-60% 0}}
+.task-bar{transition:box-shadow .8s var(--sd-ease)}
+.task-bar.is-done{box-shadow:0 12px 40px #6f7bd81f,0 0 0 6px #10b96f1a}
+.count{display:inline-block;transition:transform .4s var(--sd-spring)}
+.count.is-bump{animation:count-bump .45s var(--sd-spring)}
+@keyframes count-bump{40%{transform:scale(1.22);color:#10b96f}}
+@media(prefers-reduced-motion:reduce){.task-step.is-flip svg,.task-pill.is-sheen::after,.count.is-bump{animation:none}}
+
+/* Mood sticker: a small, slightly tilted note pinned where the chat meets the task bar, saying how
+   Lulu feels about the current stage. It swaps face with the run and bobs gently in between. */
+.mood{position:absolute;right:70px;top:306px;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;
+  border:2px solid #fff;border-radius:22px 22px 6px 22px;background:linear-gradient(135deg,#fff,#f4f1ff);
+  box-shadow:0 12px 28px #6f62d82a,0 2px 6px #6f62d814;color:#3b3560;font-size:19px;line-height:26px;white-space:nowrap;
+  transform:rotate(-4deg);transform-origin:90% 100%;animation:mood-bob 3.6s ease-in-out infinite}
+.mood-face{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #ebe6ff;font-size:24px;line-height:1}
+.mood b{font-weight:600}
+@keyframes mood-bob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-5px)}}
+.mood.is-swap{animation:mood-swap .6s var(--sd-spring)}
+@keyframes mood-swap{0%{transform:rotate(-12deg) scale(.7)}60%{transform:rotate(2deg) scale(1.06)}100%{transform:rotate(-4deg) scale(1)}}
+.mood.is-done{background:linear-gradient(135deg,#fff,#eafaf2);color:#126b47}
+.mood.is-done .mood-face{box-shadow:inset 0 0 0 1.5px #c9efdc}
+@media(prefers-reduced-motion:reduce){.mood,.mood.is-swap{animation:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">成果交付态</p>
+    <h1>结果明确，支持调优</h1>
+    <p class="definition">状态定义：任务完成，需要交付设计稿、说明、代码、图片或表格等产物。</p>
+  </header>
+
+  <section class="scene" aria-label="成果交付过程">
+    <div class="glass">
+      <article class="chat">
+        <p class="question" data-sd="pop">生成设计稿</p>
+        <div class="reply">
+          <p data-type>收到，我按你给的知识库来产出设计稿；我会先读取其中的页面内容和结构，再直接产出可预览的设计稿。</p>
+          <p class="muted thinking" data-sd>正在思考&nbsp; 24秒 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="#9e9fa8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+          <p class="muted tool" data-sd><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5" stroke="#9e9fa8" stroke-width="1.3"/><path d="m6 8 2 2-2 2M10 12h3" stroke="#9e9fa8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>读取并解析PRD文档</p>
+          <p data-type>已读取【退款流程优化】需求文档，识别到2部分需求</p>
+        </div>
+      </article>
+
+      <div class="task-bar" data-sd="rise">
+        <div class="task-pill" role="status" aria-label="任务已完成 1/3">
+          <b>任务</b><span class="summary">已完成</span><span class="count">（1/3）</span>
+          <span class="task-step"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#10b96f"/><path d="m8.5 14.3 3.7 3.7 7.3-7.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>解析PRD</span>
+          <span class="task-step pending"><svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><path class="spin" d="M11 2.5A8.5 8.5 0 0 0 2.5 11" stroke="#43444c" stroke-width="1.8" stroke-linecap="round"/></svg>设计稿–首页</span>
+          <span class="task-step queued">3.设计稿–详情页</span>
+        </div>
+      </div>
+
+      <p class="mood" data-sd="pop" aria-live="polite"><span class="mood-face" aria-hidden="true">✍️</span><span class="mood-text"><b>首页画到一半</b>，马上就好～</span></p>
+    </div>
+  </section>
+
+  <aside class="copy">
+    <h2>结果要能直接打开，也能继续修改</h2>
+    <p class="intro">将交付作为独立的体验环节，让用户快速理解成果、检查质量并推进下一步。</p>
+    <div class="points">
+      <section class="point"><h3>结果独立完整</h3><p>最终答复概括完成范围、产物和待确认项，不要求用户回翻过程消息。</p></section>
+      <section class="point"><h3>按类型承接</h3><p>文本在对话内呈现；文件提供可访问的下载入口；图片提供预览；文档沉淀时说明实际位置。</p></section>
+      <section class="point"><h3>设计结果可迭代</h3><p>按页面或资产组织结果，支持定位预览、对话修改和属性调整，保留版本上下文。</p></section>
+      <section class="point"><h3>隐藏后台噪音</h3><p>不向用户输出临时文件名、内部沙箱路径或未经验证的交付链接。</p></section>
+    </div>
+  </aside>
+</main>
+<script>
+const explanationPoints = [...document.querySelectorAll(".copy .point")];
+function expandExplanation(activePoint) {
+  explanationPoints.forEach((point) => {
+    const expanded = point === activePoint;
+    point.classList.toggle("is-expanded", expanded);
+    point.querySelector("button").setAttribute("aria-expanded", String(expanded));
+    point.querySelector("p").hidden = !expanded;
+  });
+}
+explanationPoints.forEach((point, index) => {
+  const heading = point.querySelector("h3");
+  const description = point.querySelector("p");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "point-trigger";
+  button.textContent = heading.textContent;
+  description.id = `delivery-explanation-${index}`;
+  button.setAttribute("aria-controls", description.id);
+  heading.replaceChildren(button);
+  point.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") expandExplanation(point);
+  });
+  button.addEventListener("focus", () => expandExplanation(point));
+  button.addEventListener("click", () => expandExplanation(point));
+});
+expandExplanation(explanationPoints[0]);
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, pulse, text, html, type }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const [parse, home, detail] = document.querySelectorAll(".task-step");
+  const count = $(".count");
+  const summary = $(".summary");
+  const done = (label) => `<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#10b96f"/><path d="m8.5 14.3 3.7 3.7 7.3-7.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${label}`;
+  const working = (label) => `<svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><path class="spin" d="M11 2.5A8.5 8.5 0 0 0 2.5 11" stroke="#43444c" stroke-width="1.8" stroke-linecap="round"/></svg>${label}`;
+  const finish = (step, label, time, value) => at(time, () => {
+    html(step, done(label));
+    on(step, "is-complete");
+    pulse(step, "is-flip", 600);
+    text(count, `（${value}/3）`);
+    pulse(count, "is-bump", 500);
+  });
+
+  // Rewind the bar to "just started", then let the run complete it step by step.
+  text(summary, "进行中");
+  text(count, "（0/3）");
+  html(parse, working("解析PRD"));
+  on(parse, "is-working");
+  html(home, "2.设计稿–首页");
+  on(home, "queued");
+  // The mood sticker follows the run: thinking → working → done.
+  const mood = $(".mood");
+  const feel = (time, face, words, done = false) => at(time, () => {
+    html(mood, `<span class="mood-face" aria-hidden="true">${face}</span><span class="mood-text">${words}</span>`);
+    show(mood);
+    pulse(mood, "is-swap", 650);
+    if (done) on(mood, "is-done");
+  });
+  at(250, () => show($(".question")));
+  const intro = type($(".reply > p"), 650, { speed: 16 });
+  at(850 + intro, () => show($(".thinking")));
+  at(1250 + intro, () => show($(".tool")));
+  const read = type($(".reply > p:last-child"), 1600 + intro, { speed: 18 });
+  at(1400 + intro, () => show($(".task-bar")));
+  const t = 1800 + intro + read;
+  feel(1500 + intro, "🧐", "<b>先把 PRD 读明白</b>，再动笔");
+  finish(parse, "解析PRD", t, 1);
+  at(t, () => { html(home, working("设计稿–首页")); on(home, "is-working"); });
+  feel(t + 200, "✍️", "<b>首页画到一半</b>，马上就好～");
+  finish(home, "设计稿–首页", t + 1300, 2);
+  at(t + 1300, () => { html(detail, working("设计稿–详情页")); on(detail, "is-working"); });
+  feel(t + 1500, "🏃", "<b>详情页冲刺中</b>");
+  finish(detail, "设计稿–详情页", t + 2600, 3);
+  feel(t + 2800, "🎉", "<b>全部交付！</b>不满意随时说", true);
+  at(t + 2600, () => {
+    text(summary, "已完成");
+    on(count, "is-final");
+    on($(".task-bar"), "is-done");
+    pulse($(".task-pill"), "is-sheen", 1300);
+  });
+}, { loop: 14000 });
+</script>
+</body>
+</html>

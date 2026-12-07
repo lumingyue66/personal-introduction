@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长期陪伴态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b24;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden;background:#fff}
+
+/* Heading */
+.heading{position:absolute;left:146px;top:0}
+.eyebrow{margin:9px 0 0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{margin:23px 0 0;color:#16161f;font-size:46px;line-height:62px;font-weight:400}
+.definition{margin:30px 0 0;color:#56575f;font-size:20px;line-height:28px}
+
+/* Holographic frame, blue-violet with a warm pink accent on the lower right */
+.scene{position:absolute;left:113px;top:292px;width:1083px;height:646px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(ellipse 10% 36% at 0% 35%,#8ea2f4 0,transparent 100%),
+    radial-gradient(ellipse 9% 26% at 0% 80%,#a6b4f6 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 35% 0%,#a9b7f4 0,transparent 100%),
+    radial-gradient(ellipse 18% 9% at 70% 0%,#d5e6fb 0,transparent 100%),
+    radial-gradient(ellipse 10% 26% at 100% 22%,#b5a7f2 0,transparent 100%),
+    radial-gradient(ellipse 9% 24% at 100% 72%,#f4a3c3 0,transparent 100%),
+    radial-gradient(ellipse 14% 12% at 96% 100%,#f7b29a 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 40% 100%,#bfe0f4 0,transparent 100%),
+    linear-gradient(100deg,#a3aef4 0%,#bfc3f6 40%,#c9c6f6 70%,#cdb0ee 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 70% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.glass{position:absolute;left:20px;top:20px;width:1043px;height:606px;border:3px solid #fff;border-radius:30px;background:#ffffff3d}
+.board{position:absolute;left:38px;top:38px;width:1007px;height:570px;overflow:hidden;border-radius:14px;background:#fff}
+
+/* Memory flow (board coordinates = page - 151/330) */
+.lead{position:absolute;left:87px;top:101px;margin:0;color:#1d1d24;font-size:21px;line-height:30px}
+.card{position:absolute;border-radius:14px;color:#2a2a33}
+.bar{display:block;height:12px;border-radius:3px;background:#f1f0f8}
+
+.card-chat{left:87px;top:223px;width:224px;height:244px;padding:39px 24px 0;border:1.5px solid #d9d3f4;background:#fff;box-shadow:0 8px 24px #6a64b414}
+.card-chat .note{margin:0;font-size:12px;line-height:18px}
+.card-chat .rule{margin:12px 0 0;color:#6a4cf0;font-size:13px;line-height:18px;font-weight:500}
+.card-chat .bar{width:116px;margin-top:12px}
+.card-chat .bar + .bar{width:175px;margin-top:11px}
+.composer{position:absolute;left:22px;right:28px;bottom:26px;display:flex;align-items:center;height:38px;padding:0 4px 0 17px;border-radius:19px;background:#fff;box-shadow:0 2px 12px #5f5a8a1f;color:#a3a3ab;font-size:11px}
+.composer i{display:grid;place-items:center;width:26px;height:26px;margin-left:auto;border-radius:50%;background:#a5a5ad}
+.composer svg{width:12px;height:12px}
+
+.connector{position:absolute;left:326px;top:347px;width:59px;height:3px;border-radius:2px;background:#7383e8}
+
+.card-memory{left:404px;top:232px;width:240px;height:223px;padding:23px 0 0 25px;border:1.5px solid #ddd8f4;background:linear-gradient(135deg,#f3f1fd,#ece9fb)}
+.card-memory h3{margin:0;font-size:16px;line-height:22px;font-weight:600}
+.memory-step{position:relative;display:flex;gap:9px;margin-top:14px;padding-right:44px;color:#55555e;font-size:13px;line-height:20px}
+.memory-step + .memory-step{margin-top:20px}
+.memory-step svg{flex:none;width:15px;height:15px;margin-top:2px}
+.memory-step .bar{width:115px;margin-top:8px;background:#fbfaff}
+.memory-line{position:absolute;left:31px;top:85px;height:120px;border-left:1.5px dotted #cfcbe4}
+
+.card-task{left:627px;top:195px;width:280px;height:302px;padding:24px 24px 0;border:2px solid #8a72ef;background:#fff;box-shadow:-18px 10px 30px #6a64b41f}
+.card-task h3{margin:0;font-size:16px;line-height:22px;font-weight:600}
+.task-chip{position:absolute;right:24px;top:62px;padding:6px 7px;border-radius:14px;background:#000;color:#fff;font-size:9px;line-height:14px}
+.reuse{margin:74px 0 0;color:#6a4cf0;font-size:13px;line-height:18px}
+.generating{margin-top:9px;height:101px;padding:12px 12px 0;border-radius:10px;background:#fff;box-shadow:0 2px 12px #5f5a8a1a}
+.generating b{display:block;font-size:12px;line-height:16px;font-weight:600}
+.generating p{display:flex;align-items:center;gap:6px;margin:9px 0 0;color:#a3a3ab;font-size:11px;line-height:14px}
+.generating i{flex:none;width:3px;height:3px;border-radius:50%;background:#cfcfd6}
+.generating .bar{flex:none;width:169px;height:7px;background:#eeedf6}
+.generating p + p{margin-top:6px}
+.generating p:last-child .bar{width:90px}
+
+/* Copy */
+.copy{position:absolute;left:1267px;top:400px;width:590px}
+.copy h2{margin:0;color:#16161f;font-size:34px;line-height:46px;font-weight:400}
+.intro{margin:6px 0 0;color:#25252d;font-size:18px;line-height:30px}
+.points{margin-top:20px}
+.point{min-height:83px;padding:12px 0;border-bottom:1px solid #ececf0;display:flex;flex-direction:column;justify-content:center}
+.point.is-expanded{min-height:93px}
+.point h3{margin:0;color:#24242c;font-size:19px;line-height:28px;font-weight:600}
+.point p{margin:8px 0 0;color:#8e8e96;font-size:17px;line-height:26px}
+.point p[hidden]{display:none}
+.point-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.point-trigger:focus-visible{outline:2px solid #9870ee;outline-offset:4px}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   A rule said once in chat travels along the connector into project memory, gets written as a
+   rule, and later reappears inside a brand-new task, which then builds on it. */
+.connector{overflow:hidden;background:#e6e8fb}
+.connector::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#7383e8;transform-origin:left;transition:transform .7s var(--sd-ease)}
+.sd-armed .connector:not(.is-lit)::after{transform:scaleX(0)}
+.packet{position:absolute;left:326px;top:338px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#7b5cf5 26% 100%);box-shadow:0 0 0 6px #7b5cf522,0 6px 16px #7b5cf555;opacity:0;pointer-events:none}
+.packet.is-going{animation:packet-go .9s var(--sd-ease) forwards}
+@keyframes packet-go{0%{opacity:0;transform:translateX(-6px) scale(.6)}25%{opacity:1;transform:translateX(10px) scale(1)}100%{opacity:0;transform:translateX(70px) scale(.7)}}
+.card-chat .rule{border-radius:4px;transition:background-color .5s ease,box-shadow .5s ease}
+.card-chat .rule.is-picked{background:#efeaff;box-shadow:0 0 0 4px #efeaff}
+.card-memory{transition:box-shadow .6s var(--sd-ease),border-color .6s ease}
+.card-memory.is-receiving{border-color:#a993f5;box-shadow:0 0 0 6px #7b5cf514,0 14px 30px #6a64b41f}
+.memory-step svg circle{transition:fill .4s ease,stroke .4s ease}
+.card-task .reuse{border-radius:4px;transition:background-color .5s ease,box-shadow .5s ease}
+.card-task .reuse.is-picked{background:#efeaff;box-shadow:0 0 0 4px #efeaff}
+.generating .bar{transform-origin:left;transition:transform 1.1s var(--sd-ease)}
+.sd-armed .generating p:not(.is-filled) .bar{transform:scaleX(.08)}
+.generating i{transition:background-color .3s ease}
+.generating p.is-filled i{background:#7b5cf5}
+@media(prefers-reduced-motion:reduce){.packet{display:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">长期陪伴态</p>
+    <h1>记住你的规则，下次直接沿用</h1>
+    <p class="definition">状态定义：用户在多次任务中反复使用 Lulu，希望偏好与项目规则被记住并延续。</p>
+  </header>
+
+  <section class="scene" aria-label="把规则保存为项目记忆并在新任务中沿用">
+    <div class="glass"></div>
+    <article class="board">
+      <p class="lead" data-sd>把连续性建立在可管理的记忆和项目状态之上，让协作越用越顺手。</p>
+
+      <div class="card card-chat" data-sd>
+        <p class="note">未认证用户也可以看到发布入口</p>
+        <p class="rule" data-type>以后都按照这个规则来</p>
+        <span class="bar"></span><span class="bar"></span>
+        <div class="composer">生成设计稿<i><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 9.5v-7M3 5.2 6 2.3l3 2.9" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+      </div>
+
+      <span class="connector" aria-hidden="true"></span>
+      <span class="packet" aria-hidden="true"></span>
+
+      <div class="card card-memory" data-sd>
+        <h3>保存为项目记忆</h3>
+        <span class="memory-line" aria-hidden="true"></span>
+        <div class="memory-step" data-sd="left"><svg viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="7" fill="#6a4cf0"/><path d="m4.4 7.6 2.1 2.1 4-4.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-type>未认证用户可见发布入口，按钮置灰。</span></div>
+        <div class="memory-step" data-sd="left"><svg viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.4" fill="#fff" stroke="#d2cfe0" stroke-width="1.1"/></svg><div>生成规则<span class="bar"></span></div></div>
+      </div>
+
+      <div class="card card-task" data-sd="slide">
+        <h3>新任务·作品详情页</h3>
+        <span class="task-chip">生成详情页</span>
+        <p class="reuse" data-sd>已沿用创作中心的发布规则</p>
+        <div class="generating" data-sd>
+          <b>设计生成中</b>
+          <p><i></i><span class="code">coding...</span></p>
+          <p><i></i><span class="bar"></span></p>
+          <p><i></i><span class="bar"></span></p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <aside class="copy">
+    <h2>越用越懂你，记忆由你掌控</h2>
+    <p class="intro">把每一次确认沉淀为可复用的项目上下文，让下一次协作从上一次结束的地方开始。</p>
+    <div class="points">
+      <section class="point"><h3>记忆可见可管理</h3><p>记住经确认的设计偏好、项目约定与表达习惯，提供查看、修改和清除入口。</p></section>
+      <section class="point"><h3>持久化跟进</h3><p>定时提醒和持续检查通过可靠的任务机制保存；明确时间、触发条件和取消方式。</p></section>
+      <section class="point"><h3>从未解决问题改进</h3><p>记录未命中或未完成事项，在适当权限与反馈机制下支持后续能力补齐。</p></section>
+      <section class="point"><h3>跨端上下文一致</h3><p>在同一账号与项目范围内续接配置、版本和任务进度，明确记忆适用范围。</p></section>
+    </div>
+  </aside>
+</main>
+<script>
+const explanationPoints = [...document.querySelectorAll(".copy .point")];
+function expandExplanation(activePoint) {
+  explanationPoints.forEach((point) => {
+    const expanded = point === activePoint;
+    point.classList.toggle("is-expanded", expanded);
+    point.querySelector("button").setAttribute("aria-expanded", String(expanded));
+    point.querySelector("p").hidden = !expanded;
+  });
+}
+explanationPoints.forEach((point, index) => {
+  const heading = point.querySelector("h3");
+  const description = point.querySelector("p");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "point-trigger";
+  button.textContent = heading.textContent;
+  description.id = `companion-explanation-${index}`;
+  button.setAttribute("aria-controls", description.id);
+  heading.replaceChildren(button);
+  point.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") expandExplanation(point);
+  });
+  button.addEventListener("focus", () => expandExplanation(point));
+  button.addEventListener("click", () => expandExplanation(point));
+});
+expandExplanation(explanationPoints[0]);
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, off, pulse, type }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const [saved, pending] = document.querySelectorAll(".memory-step");
+  const lines = [...document.querySelectorAll(".generating p")];
+  at(200, () => show($(".lead")));
+  at(550, () => show($(".card-chat")));
+  const said = type($(".rule"), 1000, { speed: 45 });
+  at(1200 + said, () => on($(".rule"), "is-picked"));
+  at(1700 + said, () => { on($(".connector"), "is-lit"); pulse($(".packet"), "is-going", 1000); });
+  at(1900 + said, () => show($(".card-memory")));
+  at(2500 + said, () => pulse($(".card-memory"), "is-receiving", 1600));
+  at(2600 + said, () => show(saved));
+  const wrote = type(saved.querySelector("span"), 2800 + said, { speed: 30 });
+  at(3000 + said + wrote, () => show(pending));
+  const t = 3600 + said + wrote;
+  at(t, () => show($(".card-task")));
+  at(t + 700, () => { show($(".reuse")); on($(".reuse"), "is-picked"); });
+  at(t + 1100, () => show($(".generating")));
+  at(t + 1300, () => on($(".generating .code"), "sd-shimmer-on"));
+  lines.forEach((line, index) => at(t + 1500 + index * 500, () => on(line, "is-filled")));
+}, { loop: 12000 });
+</script>
+</body>
+</html>

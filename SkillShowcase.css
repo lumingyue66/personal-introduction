@@ -1,0 +1,117 @@
+.skill-section { font-family: "PingFang SC", Arial, sans-serif; }
+.skill-section .story-eyebrow { margin: 0 0 12px; font-weight: 500; letter-spacing: 1px; }
+.skill-section .story-title { letter-spacing: -1px; }
+.skill-section .story-desc { margin: 16px 0 0; }
+
+.library-stage {
+  position: relative;
+  isolation: isolate;
+  width: 1400px;
+  height: 505px;
+  margin: 50px auto 0;
+  overflow: hidden;
+  border-radius: 40px;
+  background: #a9cdea;
+}
+.library-stage::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  z-index: -1;
+  filter: blur(13px);
+  background:
+    radial-gradient(ellipse at 10% 85%, #114ce3, transparent 23%),
+    radial-gradient(ellipse at 26% 96%, #00c4f2, transparent 22%),
+    radial-gradient(ellipse at 73% 91%, #ffdec9, transparent 26%),
+    radial-gradient(ellipse at 81% 14%, #80dfad, transparent 26%),
+    repeating-linear-gradient(131deg, transparent 4%, #e7d8f299 10%, #9ce7e7aa 14%, transparent 20%),
+    linear-gradient(115deg, #abb2f5, #76bde9 38%, #bec2ed 58%, #ade4db 76%, #9dccdf);
+}
+.library-card {
+  position: absolute;
+  left: var(--left);
+  top: 80px;
+  width: 244px;
+  height: 356px;
+  padding: 14px;
+  transform: rotate(var(--tilt));
+  transition: transform 280ms cubic-bezier(.22, 1, .36, 1), border-color 280ms ease, box-shadow 280ms ease;
+  border: 1px solid #ffffffdf;
+  border-radius: 26px;
+  background: #ffffff45;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 24px #46527924;
+}
+.library-card:nth-child(1) { --left: 42px; --tilt: 6deg; }
+.library-card:nth-child(2) { --left: 250px; --tilt: -3deg; z-index: 3; --ink: #bc912b; }
+.library-card:nth-child(3) { --left: 464px; --tilt: 10deg; z-index: 2; --ink: #6254c7; }
+.library-card:nth-child(4) { --left: 678px; --tilt: -2deg; }
+.library-card:nth-child(5) { --left: 897px; --tilt: 5deg; }
+.library-card:nth-child(6) { --left: 1106px; --tilt: -6deg; }
+.library-stage .library-card:hover {
+  z-index: 4;
+  transform: rotate(0deg);
+  /* A straightened card would show its 1px white ring as a hard vertical line;
+     fade it out on hover and keep the glass edge as a soft inner glow instead. */
+  border-color: transparent;
+  box-shadow: 0 12px 24px #46527924, inset 0 0 16px #ffffff8c;
+}
+
+/* Keep the tilted corners inside the hit area while the card straightens. */
+.library-card:hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--tilt));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-card { transition: none; }
+}
+.library-surface {
+  position: relative;
+  height: 100%;
+  padding: 12px;
+  border-radius: 18px;
+  background: white;
+  color: #121828;
+}
+.library-cover {
+  height: 112px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.library-cover img {
+  --zoom: 1.45;
+  --origin: 50% 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(var(--zoom));
+  transform-origin: var(--origin);
+  filter: saturate(1.05) contrast(1.03);
+  transition: transform .7s cubic-bezier(.16, 1, .3, 1);
+}
+/* Focus each cover on its signature detail so the card reads cleanly at a glance. */
+.library-card:nth-child(1) .library-cover img { --zoom: 1.52; --origin: 72% 62%; }
+.library-card:nth-child(2) .library-cover img { --zoom: 1.48; --origin: 50% 26%; }
+.library-card:nth-child(3) .library-cover img { --zoom: 1.5; --origin: 44% 54%; }
+.library-card:nth-child(4) .library-cover img { --zoom: 1.58; --origin: 76% 48%; }
+.library-card:nth-child(5) .library-cover img { --zoom: 1.52; --origin: 64% 52%; }
+.library-card:nth-child(6) .library-cover img { --zoom: 1.48; --origin: 58% 56%; }
+/* The cover leans in a little when its card is picked up. */
+.library-card:hover .library-cover img { transform: scale(calc(var(--zoom) + .08)); }
+@media (prefers-reduced-motion: reduce) {
+  .library-cover img { transition: none; }
+}
+.library-surface small { color: var(--ink, #579275); font: 600 10px/16px Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+.library-card:nth-child(4) .library-cover { height: 94px; }
+.library-surface h3 { margin: 4px 0; white-space: pre-line; font-size: 19px; font-weight: 600; line-height: 22px; letter-spacing: -.4px; }
+.library-surface strong { font-size: 12px; }
+.library-surface p { margin: 4px 0; color: #657080; font-size: 12px; line-height: 18px; }
+.library-surface footer { position: absolute; bottom: 12px; display: flex; gap: 6px; }
+.library-surface footer span { padding: 4px 9px; border: 1px solid #ececf0; border-radius: 18px; background: #f6f6fa; color: #79818d; font-size: 10px; }

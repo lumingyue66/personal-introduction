@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lulu · 身份认知态</title>
+  <link rel="stylesheet" href="./IdentityCard.css" />
+  <script>
+    // Embedded mode via frame detection: a `#embedded` URL fragment in an iframe makes the
+    // browser scroll the parent page down to that frame, so the class avoids fragment navigation.
+    try {
+      if (window.frameElement) document.documentElement.classList.add("is-embedded");
+    } catch {
+      // Cross-origin embedders cannot be inspected; fall back to the hash.
+    }
+  </script>
+</head>
+<body>
+  <main class="identity-page" id="embedded">
+    <header class="page-heading">
+      <p class="eyebrow">身份认知态</p>
+      <h1>让用户知道Lulu是谁？能做什么？</h1>
+      <p class="definition"><strong>状态定义：</strong>首次使用、询问身份，或想了解能力与使用边界。</p>
+    </header>
+
+    <div class="showcase-layout">
+      <section class="demo-scene" aria-label="Lulu 对话面板演示" data-layer="scene">
+        <img class="scene-background" src="./assets/IdentityBackground.svg" alt="" data-layer="background" />
+        <div class="panel-positioner">
+          <div class="glass-frame" data-layer="frame">
+            <article class="dialog-panel" data-layer="panel">
+              <div class="panel-glow" aria-hidden="true" data-layer="glow"></div>
+              <header class="dialog-heading" data-layer="heading">
+                <h2>嗨，我是 Lulu。上传需求，即刻帮你生成设计！</h2>
+              </header>
+              <nav class="dialog-modes" aria-label="设计能力" data-layer="modes"></nav>
+              <div class="user-message" data-layer="user-message" aria-hidden="true">你是谁？</div>
+              <section class="assistant-reply" data-layer="reply" aria-hidden="true">
+                <p>我是Lulu，你的 AI 设计协作伙伴！</p>
+                <p>我可以为你完成</p>
+                <div class="reply-actions" aria-label="可完成的任务"></div>
+              </section>
+              <div class="composer-group" data-layer="composer-group">
+                <nav class="quick-actions" aria-label="添加参考内容" data-layer="quick-actions"></nav>
+                <form class="composer" data-layer="composer">
+                  <label class="sr-only" for="identity-prompt">输入设计需求</label>
+                  <textarea id="identity-prompt" class="composer-input" placeholder="上传 PRD 或直接输入你的想法，Lulu 帮你即刻生成设计稿" data-layer="input"></textarea>
+                  <div class="composer-toolbar" data-layer="toolbar">
+                    <button class="attach-button" type="button" aria-label="添加附件"><img src="./assets/attach.svg" alt="" /></button>
+                    <button class="style-button" type="button"><img src="./assets/design-style.svg" alt="" /><span>设计平台</span><img class="dropdown" src="./assets/dropdown.svg" alt="" /></button>
+                    <button class="send-button" type="submit" aria-label="发送需求"><img src="./assets/send-empty.svg" alt="" /></button>
+                  </div>
+                </form>
+              </div>
+              <div class="demo-cursor" data-layer="cursor" aria-hidden="true"><img src="./assets/DemoCursor.svg" alt="" /><span class="cursor-ripple"></span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <aside class="identity-copy" aria-labelledby="copy-title">
+        <h2 id="copy-title">多场景身份渗透，构建统一身份认知</h2>
+        <p class="copy-description">构建身份认知、提供能力边界速览，让用户开箱即用</p>
+        <div class="identity-points"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="./IdentityCard.js"></script>
+</body>
+</html>

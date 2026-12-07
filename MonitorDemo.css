@@ -1,0 +1,31 @@
+/* Dedicated 1600 × 900 workspace: reduce empty margins, not the text size. */
+html.is-monitor .stage{width:1600px;height:900px}
+html.is-monitor .home h1{left:310px;top:180px;font-size:40px}
+html.is-monitor .modes{left:650px;top:290px}
+html.is-monitor .modes span{width:130px;height:45px;font-size:17px}
+html.is-monitor .refs{left:290px;top:370px}
+html.is-monitor .refs span{width:139px;height:51px;font-size:20px}
+html.is-monitor .glow{left:290px;top:430px;width:1030px;height:192px}
+html.is-monitor .composer{left:290px;top:430px;width:1030px}
+html.is-monitor .is-chat .composer{left:290px;top:738px;width:1008px}
+html.is-monitor .is-chat .glow{transform:translate(0,308px) scale(.98,.74)}
+html.is-monitor .thread-view{left:290px;width:1008px;height:650px}
+html.is-monitor .taskbar{left:290px;top:680px}
+html.is-monitor .decide{left:290px;top:440px;width:1008px}
+html.is-monitor .is-complete .surface{right:1180px}
+html.is-monitor .is-complete .thread-view{left:90px;width:310px;height:650px}
+html.is-monitor .is-complete .chat-head{left:90px;font-size:18px}
+html.is-monitor .is-complete .chat-menu{right:1190px}
+html.is-monitor .is-complete .composer{left:90px;top:738px;width:310px}
+html.is-monitor .complete-copy,html.is-monitor .complete-help{font-size:17px}
+html.is-monitor .complete-list li{font-size:17px;height:48px}
+html.is-monitor .complete-summary{margin-top:22px}
+html.is-monitor .complete-copy{margin-bottom:17px}
+html.is-monitor .complete-next{font-size:18px}
+html.is-monitor .results-workspace{left:420px;width:1180px;height:900px}
+html.is-monitor .result-preview{top:260px;width:300px;height:240px;padding:23px 18px 18px}
+html.is-monitor .result-preview:nth-of-type(1){left:80px}
+html.is-monitor .result-preview:nth-of-type(2){left:405px}
+html.is-monitor .result-preview:nth-of-type(3){left:730px}
+html.is-monitor .result-preview img{width:264px;height:150px}
+html.is-monitor .result-preview h3{margin-bottom:20px}

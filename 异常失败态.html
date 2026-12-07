@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>异常/失败态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b24;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden;background:#fff}
+
+/* Heading */
+.heading{position:absolute;left:146px;top:0}
+.eyebrow{margin:9px 0 0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{margin:23px 0 0;color:#16161f;font-size:46px;line-height:62px;font-weight:400}
+.definition{margin:30px 0 0;color:#56575f;font-size:20px;line-height:28px}
+
+/* Holographic frame, cooler blue-teal with a warm accent on the right */
+.scene{position:absolute;left:113px;top:292px;width:1083px;height:646px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(ellipse 10% 36% at 0% 35%,#7f9df4 0,transparent 100%),
+    radial-gradient(ellipse 9% 26% at 0% 80%,#6fc2f0 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 35% 0%,#9eb0f3 0,transparent 100%),
+    radial-gradient(ellipse 18% 9% at 86% 0%,#ffc2dc 0,transparent 100%),
+    radial-gradient(ellipse 10% 26% at 100% 22%,#8fe3cf 0,transparent 100%),
+    radial-gradient(ellipse 9% 20% at 100% 58%,#ffb39a 0,transparent 100%),
+    radial-gradient(ellipse 10% 26% at 100% 88%,#9ee8d4 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 40% 100%,#78c0ee 0,transparent 100%),
+    linear-gradient(100deg,#a7b8f4 0%,#bcd0f7 40%,#c3e4f2 70%,#b7e8da 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 70% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.glass{position:absolute;left:20px;top:20px;width:1043px;height:606px;border:3px solid #fff;border-radius:30px;background:#ffffff3d}
+.board{position:absolute;left:38px;top:38px;width:1007px;height:570px;overflow:hidden;border-radius:14px;background:#fff}
+
+/* Conversation (board coordinates = page - 151/330) */
+.question{position:absolute;right:79px;top:32px;margin:0;padding:12px 13px;border-radius:24px;background:#000;color:#fff;font-size:16px;line-height:22px;white-space:nowrap}
+.reply{position:absolute;left:129px;top:136px;width:810px;color:#1d1d24;font-size:19px;line-height:30px}
+.reply p{margin:0}
+.reply p + p{margin-top:12px}
+.reply p:last-child{margin-top:19px}
+
+/* Copy */
+.copy{position:absolute;left:1267px;top:400px;width:590px}
+.copy h2{margin:0;color:#16161f;font-size:34px;line-height:46px;font-weight:400}
+.intro{margin:6px 0 0;color:#25252d;font-size:18px;line-height:30px}
+.points{margin-top:20px}
+.point{min-height:83px;padding:12px 0;border-bottom:1px solid #ececf0;display:flex;flex-direction:column;justify-content:center}
+.point.is-expanded{min-height:93px}
+.point h3{margin:0;color:#24242c;font-size:19px;line-height:28px;font-weight:600}
+.point p{margin:8px 0 0;color:#8e8e96;font-size:17px;line-height:26px}
+.point p[hidden]{display:none}
+.point-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.point-trigger:focus-visible{outline:2px solid #9870ee;outline-offset:4px}
+
+/* ── Failure demo ─────────────────────────────────────────────────────
+   A tool call fails mid-task: Lulu retries once, then stops, says plainly what broke, shows
+   what is already saved, and offers concrete ways forward. */
+.reply{top:104px}
+.run{position:relative;display:flex;flex-direction:column;gap:6px;width:700px;margin:0;padding:18px 20px 22px;overflow:hidden;border:1px solid #ececf3;border-radius:16px;background:#fbfbfe;font-size:16px;line-height:24px;color:#55555e;
+  transition:border-color .5s ease,box-shadow .5s ease,opacity .6s var(--sd-ease),transform .8s var(--sd-ease),filter .6s var(--sd-ease)}
+.run.is-alert{border-color:#f3c9c9;box-shadow:0 0 0 4px #e5484d14}
+.run-row{position:relative;display:flex;align-items:center;gap:12px;height:40px;margin:0;padding:0 12px;border-radius:10px;
+  transition:background-color .45s ease,color .45s ease,opacity .6s var(--sd-ease),transform .8s var(--sd-ease),filter .6s var(--sd-ease)}
+.run-row svg{flex:none;width:20px;height:20px}
+.run-row .sd-spinner{display:none;width:16px;height:16px;margin:0 2px;color:#7b5cf5}
+.run-row .ring{display:none;flex:none;width:18px;height:18px;margin:0 1px;border:1.5px solid #d6d6de;border-radius:50%}
+.run-row.is-queued .icon{display:none}
+.run-row.is-queued .ring{display:block}
+.run-row.is-queued{color:#b4b4bc}
+.run-row.is-working{color:#1d1d24;background:#f3f1ff}
+.run-row.is-working .icon,.run-row.is-working .ring{display:none}
+.run-row.is-working .sd-spinner{display:inline-block}
+.run-row .icon{animation:none}
+.run-row.is-landed .icon{animation:icon-pop .5s var(--sd-spring)}
+@keyframes icon-pop{0%{transform:scale(.3) rotate(-30deg);opacity:0}}
+.run-row .meta{margin-left:auto;color:#a3a3ab;font-size:14px;transition:color .4s ease}
+.run-row.is-working .meta{color:#6d5df6}
+.run-row.failed{color:#c03f3f;background:#fff5f5}
+.run-row.failed .meta{color:#c03f3f}
+.run-row.failed.is-unresolved{color:#55555e;background:transparent}
+.run-row.failed.is-unresolved .meta{color:#a3a3ab}
+.run-row.failed.is-unresolved.is-queued{color:#b4b4bc}
+.run-row.failed.is-unresolved.is-working{color:#1d1d24;background:#f3f1ff}
+.run-row.failed.is-unresolved.is-working .meta{color:#6d5df6}
+.run-row.failed.is-unresolved.is-waiting{background:#fff8ec}
+.run-row.failed.is-unresolved.is-waiting .meta{color:#b46a10}
+.run-row.failed.is-unresolved.is-waiting .icon{display:none}
+.run-row.failed.is-unresolved.is-waiting .sd-spinner{display:inline-block;color:#e0a040;animation-duration:2.4s}
+.run-row.is-shake{animation:run-shake .5s ease}
+@keyframes run-shake{15%{transform:translateX(-6px)}35%{transform:translateX(5px)}55%{transform:translateX(-3px)}75%{transform:translateX(2px)}}
+/* Retry: a thin countdown ring drains around the spinner before the second attempt. */
+.run-row.is-waiting .meta{color:#b46a10}
+/* Run progress along the card's bottom edge: fills step by step, then stalls red. */
+.run-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#efeff5}
+.run-bar i{display:block;height:100%;width:var(--run,100%);background:linear-gradient(90deg,#6d5df6,#9fb6ff);transition:width .9s var(--sd-ease),background .5s ease}
+.run.is-alert .run-bar i{background:#e5484d}
+.sd-armed .run-bar i{width:var(--run,0%)}
+/* Paused step dims and shows a pause glyph once the run stops. */
+.run-row.is-paused{color:#b4b4bc}
+.run-row.is-paused.is-queued .icon{display:none}
+
+.error{display:flex;gap:12px;width:700px;margin:14px 0 0;padding:16px 20px;border-left:3px solid #e5484d;border-radius:12px;background:#fff5f5;color:#8a2f2f;font-size:15px;line-height:23px;transform-origin:50% 0}
+.error b{display:block;margin-bottom:2px;color:#b42323;font-size:16px;font-weight:600}
+.error svg{flex:none;width:22px;height:22px;margin-top:1px}
+.sd-armed .error:not(.sd-in){transform:translateY(-14px) scaleY(.85)}
+.saved{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:16px;background:#ebf8f2;color:#0f8a5f;font-size:14px;line-height:20px}
+.reply .saved{margin:12px 0 0 46px}
+.saved svg{width:16px;height:16px}
+.saved.sd-in svg{animation:icon-pop .55s var(--sd-spring) .15s both}
+.reply .lead-line{margin-top:18px;color:#1d1d24;font-size:16px}
+.next-actions{display:flex;gap:10px;margin-top:12px}
+.next-actions span{padding:8px 16px;border:1px solid #e3def9;border-radius:20px;background:#faf9ff;color:#4b3bd6;font-size:15px;line-height:20px}
+.next-actions span:first-child{border-color:#4b3bd6;background:#4b3bd6;color:#fff}
+.next-actions span.is-glow{animation:cta-glow 1.8s ease-in-out 2}
+@keyframes cta-glow{50%{box-shadow:0 0 0 6px #6d5df626,0 8px 18px #6d5df640}}
+@media(prefers-reduced-motion:reduce){.run-row.is-shake,.run-row.is-landed .icon,.saved.sd-in svg,.next-actions span.is-glow{animation:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">异常/失败态</p>
+    <h1>受阻时保留进度，并给用户明确的下一步</h1>
+    <p class="definition">状态定义：读取链接、调用工具、生成页面或交付文件时出现失败、权限问题或服务异常。</p>
+  </header>
+
+  <section class="scene" aria-label="任务受阻时的回复示例">
+    <div class="glass"></div>
+    <article class="board">
+      <p class="question" data-sd="pop">读取这个 Figma 链接，按里面的页面生成设计稿。</p>
+      <div class="reply">
+        <div class="run" data-sd style="--run:66%">
+          <p class="run-row"><svg class="icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#10b96f"/><path d="m5.6 9.2 2.3 2.3 4.5-4.7" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ring" aria-hidden="true"></span><span class="sd-spinner" aria-hidden="true"></span>解析需求文档<span class="meta">2 个页面</span></p>
+          <p class="run-row failed"><svg class="icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#e5484d"/><path d="m6.4 6.4 5.2 5.2m0-5.2-5.2 5.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><span class="ring" aria-hidden="true"></span><span class="sd-spinner" aria-hidden="true"></span>读取 Figma 文件<span class="meta">已重试 1 次</span></p>
+          <p class="run-row is-paused"><svg class="icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7.4" stroke="#d6d6de" stroke-width="1.2"/><path d="M7.3 6.4v5.2M10.7 6.4v5.2" stroke="#c4c4cc" stroke-width="1.5" stroke-linecap="round"/></svg><span class="ring" aria-hidden="true"></span>生成设计稿<span class="meta">已暂停</span></p>
+          <span class="run-bar" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="error" data-sd><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 18 17H2L10 2.5Z" stroke="#d93b3b" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 8v4M10 14.4v.1" stroke="#d93b3b" stroke-width="1.6" stroke-linecap="round"/></svg><p><b>这个 Figma 文件我没有访问权限</b>链接可以打开，但文件只对团队成员可见，重试后仍返回无权限。</p></div>
+        <p class="saved" data-sd><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h8l2.5 2.5v8.5h-10.5V2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.5 2.5v3h5v-3M5.5 13.5v-4h5v4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>已保存当前进度：需求解析结果与 2 个页面清单，恢复后从这一步继续。</p>
+        <p class="lead-line" data-sd>你可以选一种方式继续：</p>
+        <div class="next-actions" aria-label="下一步">
+          <span data-sd>授权后重试</span><span data-sd>上传导出的截图</span><span data-sd>先用现有规范生成</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <aside class="copy">
+    <h2>出错不慌，进度不丢</h2>
+    <p class="intro">把失败当作流程中的一个状态来设计：说清卡在哪，保住已完成的部分，给出能走通的下一步。</p>
+    <div class="points">
+      <section class="point"><h3>先自救再求助</h3><p>可恢复的问题先自动重试一次；仍然失败时及时停下，不在无效重试中消耗用户时间。</p></section>
+      <section class="point"><h3>说清原因</h3><p>用用户能理解的语言说明哪一步失败、为什么失败，不直接抛出错误码或技术日志。</p></section>
+      <section class="point"><h3>保留已有进度</h3><p>已解析的需求、已生成的页面和上下文自动保存，问题解决后从中断处继续，而不是重新开始。</p></section>
+      <section class="point"><h3>给出可执行的下一步</h3><p>提供授权重试、上传替代素材或先用现有规范生成等选项，让用户一步就能推进。</p></section>
+    </div>
+  </aside>
+</main>
+<script>
+const explanationPoints = [...document.querySelectorAll(".copy .point")];
+function expandExplanation(activePoint) {
+  explanationPoints.forEach((point) => {
+    const expanded = point === activePoint;
+    point.classList.toggle("is-expanded", expanded);
+    point.querySelector("button").setAttribute("aria-expanded", String(expanded));
+    point.querySelector("p").hidden = !expanded;
+  });
+}
+explanationPoints.forEach((point, index) => {
+  const heading = point.querySelector("h3");
+  const description = point.querySelector("p");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "point-trigger";
+  button.textContent = heading.textContent;
+  description.id = `failure-explanation-${index}`;
+  button.setAttribute("aria-controls", description.id);
+  heading.replaceChildren(button);
+  point.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") expandExplanation(point);
+  });
+  button.addEventListener("focus", () => expandExplanation(point));
+  button.addEventListener("click", () => expandExplanation(point));
+});
+expandExplanation(explanationPoints[0]);
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, off, pulse, text }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const run = $(".run");
+  const [parse, figma, generate] = document.querySelectorAll(".run-row");
+  const figmaMeta = figma.querySelector(".meta");
+  const parseMeta = parse.querySelector(".meta");
+  const generateMeta = generate.querySelector(".meta");
+  const progress = (value) => run.style.setProperty("--run", `${value}%`);
+  const land = (row) => { off(row, "is-working"); off(row, "is-queued"); pulse(row, "is-landed", 600); };
+
+  // The whole plan is on the board from the start, so the card never sits half-empty:
+  // every step begins queued and advances in place.
+  [parse, figma, generate].forEach((row) => on(row, "is-queued"));
+  on(figma, "is-unresolved");
+  text(parseMeta, "");
+  text(figmaMeta, "");
+  text(generateMeta, "");
+  progress(0);
+
+  at(200, () => show($(".question")));
+  at(600, () => show(run));
+  // 1. Parse succeeds quickly.
+  at(900, () => { off(parse, "is-queued"); on(parse, "is-working"); text(parseMeta, "解析中…"); progress(14); });
+  at(1700, () => { land(parse); text(parseMeta, "2 个页面"); progress(33); });
+  // 2. Fetching Figma hits a permission wall, waits, retries once.
+  at(1900, () => { off(figma, "is-queued"); on(figma, "is-working"); text(figmaMeta, "读取中…"); progress(44); });
+  at(2800, () => { off(figma, "is-working"); on(figma, "is-waiting"); text(figmaMeta, "无权限 · 2 秒后重试"); });
+  at(3600, () => { off(figma, "is-waiting"); on(figma, "is-working"); text(figmaMeta, "正在重试 1 / 1"); progress(52); });
+  // 3. Still blocked: stop, mark it plainly, pause what depends on it.
+  at(4500, () => {
+    off(figma, "is-unresolved");
+    land(figma);
+    text(figmaMeta, "已重试 1 次");
+    pulse(figma, "is-shake", 550);
+    on(run, "is-alert");
+    progress(66);
+  });
+  at(4800, () => { off(generate, "is-queued"); text(generateMeta, "已暂停"); pulse(generate, "is-landed", 600); });
+  // 4. Explain, reassure, hand over the next step.
+  at(5200, () => show($(".error")));
+  at(6000, () => show($(".saved")));
+  at(6600, () => show($(".lead-line")));
+  const chips = [...document.querySelectorAll(".next-actions span")];
+  chips.forEach((chip, index) => at(6850 + index * 120, () => show(chip)));
+  at(7400, () => pulse(chips[0], "is-glow", 3600));
+}, { loop: 12500 });
+</script>
+</body>
+</html>

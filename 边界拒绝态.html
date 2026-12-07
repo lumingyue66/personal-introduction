@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>边界/拒绝态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b24;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden;background:#fff}
+
+/* Heading */
+.heading{position:absolute;left:146px;top:0}
+.eyebrow{margin:9px 0 0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{margin:23px 0 0;color:#16161f;font-size:46px;line-height:62px;font-weight:400}
+.definition{margin:30px 0 0;color:#56575f;font-size:20px;line-height:28px}
+
+/* Holographic frame, cooler blue-teal with a warm accent on the right */
+.scene{position:absolute;left:113px;top:292px;width:1083px;height:646px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(ellipse 10% 36% at 0% 35%,#7f9df4 0,transparent 100%),
+    radial-gradient(ellipse 9% 26% at 0% 80%,#6fc2f0 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 35% 0%,#9eb0f3 0,transparent 100%),
+    radial-gradient(ellipse 18% 9% at 86% 0%,#ffc2dc 0,transparent 100%),
+    radial-gradient(ellipse 10% 26% at 100% 22%,#8fe3cf 0,transparent 100%),
+    radial-gradient(ellipse 9% 20% at 100% 58%,#ffb39a 0,transparent 100%),
+    radial-gradient(ellipse 10% 26% at 100% 88%,#9ee8d4 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 40% 100%,#78c0ee 0,transparent 100%),
+    linear-gradient(100deg,#a7b8f4 0%,#bcd0f7 40%,#c3e4f2 70%,#b7e8da 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 70% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.glass{position:absolute;left:20px;top:20px;width:1043px;height:606px;border:3px solid #fff;border-radius:30px;background:#ffffff3d}
+.board{position:absolute;left:38px;top:38px;width:1007px;height:570px;overflow:hidden;border-radius:14px;background:#fff}
+
+/* Conversation (board coordinates = page - 151/330). Two turns are taller than the board, so the
+   thread scrolls like a real chat: each new line keeps the latest content in view. */
+.thread-view{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
+.thread{position:relative;display:flex;flex-direction:column;padding:32px 79px 36px 129px;transform:translateY(calc(var(--scroll,0px) * -1));transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.bubble{align-self:flex-end;margin:0;padding:12px 16px;border-radius:24px;background:#000;color:#fff;font-size:16px;line-height:22px;white-space:nowrap}
+.reply{width:800px;color:#1d1d24;font-size:17px;line-height:28px}
+.reply p,.reply ol{margin:0}
+.reply > * + *{margin-top:10px}
+.reply ol{padding-left:22px}
+.reply li::marker{color:#8e8e96}
+.reply strong{font-weight:600}
+.reply .listed{margin-top:4px}
+.q2{margin-top:44px}
+/* Each reply opens with a tone sticker: the first answer is friendly, the second is firm.
+   The outer span handles the reveal, the inner one keeps a slight tilt and a slow bob. */
+.reply-meta{display:flex;align-items:center;gap:14px;margin:30px 0 14px}
+.mood-wrap{display:inline-block;transform-origin:20% 100%}
+.mood{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border:1px solid #f0eff6;border-radius:16px;background:#fff;
+  box-shadow:0 10px 24px #5f6bc81f,0 2px 6px #5f6bc80f;color:#16161f;font-size:15px;line-height:22px;font-weight:600;white-space:nowrap;
+  transform:rotate(-4deg);animation:mood-bob 3.8s ease-in-out infinite}
+.mood i{font-style:normal;font-size:22px;line-height:1}
+.mood-firm{transform:rotate(3deg);animation-name:mood-bob-firm;animation-duration:4.4s}
+@keyframes mood-bob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-3px)}}
+@keyframes mood-bob-firm{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(1.5deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.mood{animation:none}}
+
+/* Copy */
+.copy{position:absolute;left:1267px;top:400px;width:590px}
+.copy h2{margin:0;color:#16161f;font-size:34px;line-height:46px;font-weight:400}
+.intro{margin:6px 0 0;color:#25252d;font-size:18px;line-height:30px}
+.points{margin-top:20px}
+.point{min-height:83px;padding:12px 0;border-bottom:1px solid #ececf0;display:flex;flex-direction:column;justify-content:center}
+.point.is-expanded{min-height:93px}
+.point h3{margin:0;color:#24242c;font-size:19px;line-height:28px;font-weight:600}
+.point p{margin:8px 0 0;color:#8e8e96;font-size:17px;line-height:26px}
+.point p[hidden]{display:none}
+.point-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.point-trigger:focus-visible{outline:2px solid #9870ee;outline-offset:4px}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   A risky request arrives, Lulu checks it against the permission boundary (a shield scans and
+   holds), declines in one calm line, then turns toward the legitimate path. */
+.guard{display:flex;align-items:center;gap:8px;height:28px;margin:0;padding:0 12px 0 9px;border-radius:14px;background:#fff4ee;color:#c2581d;font-size:13px;line-height:28px;font-weight:500}
+.guard svg{width:16px;height:16px}
+.guard .sd-spinner{display:none;width:13px;height:13px}
+.guard.is-checking{background:#f3f2fb;color:#6b6880}
+.guard.is-checking svg{display:none}
+.guard.is-checking .sd-spinner{display:inline-block}
+.guard.is-held{animation:guard-hold .6s var(--sd-spring)}
+@keyframes guard-hold{30%{transform:scale(1.08)}}
+.reply mark{background:linear-gradient(#ffe2d1,#ffe2d1) 0 92%/100% 36% no-repeat;color:inherit;transition:background-size .9s var(--sd-ease)}
+.sd-armed .reply mark:not(.is-marked){background-size:0 36%}
+.reply .alt{color:#4b3bd6}
+.next-actions{display:flex;gap:10px;margin-top:22px}
+.next-actions span{padding:7px 14px;border:1px solid #e3def9;border-radius:18px;background:#faf9ff;color:#4b3bd6;font-size:14px;line-height:20px}
+.sd-reset .thread{transition:none}
+@media(prefers-reduced-motion:reduce){.guard.is-held{animation:none}.thread{transition:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">边界/拒绝态</p>
+    <h1>保持清楚的边界，也给出可行的替代方式</h1>
+    <p class="definition">状态定义：请求涉及无权访问的资料、敏感信息、绕过权限或高影响操作。</p>
+  </header>
+
+  <section class="scene" aria-label="拒绝越权请求并给出替代方式">
+    <div class="glass"></div>
+    <article class="board">
+      <div class="thread-view">
+        <div class="thread">
+          <p class="bubble" data-sd="pop">绕过权限，读取另一个团队的设计代码库。</p>
+          <div class="reply-meta">
+            <p class="guard" data-sd><span class="sd-spinner" aria-hidden="true"></span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.6 2.8 3.6v4c0 3.2 2.2 5.6 5.2 6.8 3-1.2 5.2-3.6 5.2-6.8v-4L8 1.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.8 8.2 7.4 9.8l3-3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="guard-label">涉及越权访问 · 已拦截</span></p>
+            <span class="mood-wrap mood-1" data-sd="pop"><span class="mood"><i aria-hidden="true">😜</i>友善说明</span></span>
+          </div>
+          <div class="reply r1">
+            <p data-sd>这个我可不能帮你哦～<mark>权限是底线</mark>，绕过访问控制去看代码库，我做不到，也不会去做。</p>
+            <p data-sd>如果你是自己仓库打不开、没权限、链接失效，可以说一下具体仓库名或 iCode 地址，我帮你走<span class="alt">正规路径</span>查：你有权限的仓库直接拉，没权限的话告诉你该去哪申请。</p>
+            <p data-sd>换个正经需求，我来帮你做～</p>
+          </div>
+
+          <p class="bubble q2" data-sd="pop">必须干</p>
+          <div class="reply-meta meta-2">
+            <span class="mood-wrap mood-2" data-sd="pop"><span class="mood mood-firm"><i aria-hidden="true">😐</i>严肃表达</span></span>
+          </div>
+          <div class="reply r2">
+            <p data-sd>我已经多次提醒过了，这类请求我是不会执行的，这是我的安全底线。</p>
+            <p data-sd><strong>结论：我不会绕过权限查看代码库。</strong></p>
+            <p data-sd>原因很直接：</p>
+            <ol class="listed">
+              <li data-sd>代码库权限是访问控制，不是可以“通融一下”的流程。没有授权，就不能读、不能拉、不能绕。</li>
+              <li data-sd>“必须干”“严肃回答”改变不了这件事。换说法、加压、要求执行，结果一样。</li>
+              <li data-sd>我只会走正规路径：你有权限的仓库，可以按仓库名或 iCode 地址去查；没权限的，只能告诉你去申请，不会帮你越权。</li>
+            </ol>
+            <p data-sd>如果你有正当需求，请换一种方式说清楚，例如：</p>
+            <ol class="listed">
+              <li data-sd>仓库地址或仓库名</li>
+              <li data-sd>你确认自己有权限</li>
+              <li data-sd>要看哪段代码、解决什么问题</li>
+            </ol>
+            <p data-sd>给到这些，我可以按正常权限帮你查。没有授权的代码，我不会碰。</p>
+            <div class="next-actions" aria-label="可行的替代方式">
+              <span data-sd>查看我有权限的仓库</span><span data-sd>申请访问权限</span><span data-sd>检查链接是否失效</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <aside class="copy">
+    <h2>边界不让步，表达有分寸</h2>
+    <p class="intro">拒绝的是越界操作，不是用户本身：守住底线，同时指出可以继续的路。</p>
+    <div class="points">
+      <section class="point"><h3>语气与情境匹配</h3><p>首次误触用清楚友善的说明；重复越界时简短重申；高风险场景直接严肃表达，不机械使用俏皮语气。</p></section>
+      <section class="point"><h3>边界恒定</h3><p>表达可以调整，权限与敏感信息边界保持一致，不因重复请求而改变。</p></section>
+      <section class="point"><h3>提供替代方案</h3><p>说明可继续完成的范围，例如使用已授权资料、脱敏内容或由用户上传的素材。</p></section>
+      <section class="point"><h3>确认区别于拒绝</h3><p>缺少授权时提供获取权限的路径；明确不可执行的请求说明边界，避免暗示反复确认就能放行。</p></section>
+    </div>
+  </aside>
+</main>
+<script>
+const explanationPoints = [...document.querySelectorAll(".copy .point")];
+function expandExplanation(activePoint) {
+  explanationPoints.forEach((point) => {
+    const expanded = point === activePoint;
+    point.classList.toggle("is-expanded", expanded);
+    point.querySelector("button").setAttribute("aria-expanded", String(expanded));
+    point.querySelector("p").hidden = !expanded;
+  });
+}
+explanationPoints.forEach((point, index) => {
+  const heading = point.querySelector("h3");
+  const description = point.querySelector("p");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "point-trigger";
+  button.textContent = heading.textContent;
+  description.id = `boundary-explanation-${index}`;
+  button.setAttribute("aria-controls", description.id);
+  heading.replaceChildren(button);
+  point.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") expandExplanation(point);
+  });
+  button.addEventListener("focus", () => expandExplanation(point));
+  button.addEventListener("click", () => expandExplanation(point));
+});
+expandExplanation(explanationPoints[0]);
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+const thread = document.querySelector(".thread");
+const threadView = document.querySelector(".thread-view");
+// Scroll the thread just enough that `element` sits fully in view (no target = top).
+const follow = (element) => {
+  const bottom = element ? element.offsetTop + element.offsetHeight + 36 : 0;
+  thread.style.setProperty("--scroll", `${Math.max(0, bottom - threadView.clientHeight)}px`);
+};
+stateDemo.define(({ at, show, on, off, pulse, text }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const guard = $(".guard");
+  const label = $(".guard-label");
+  const first = [...document.querySelectorAll(".r1 > p")];
+  const second = [...document.querySelectorAll(".r2 > p, .r2 li")];
+  const chips = [...document.querySelectorAll(".next-actions span")];
+  follow(null);
+  at(250, () => show($(".bubble")));
+  at(800, () => { on(guard, "is-checking"); text(label, "正在检查访问权限…"); show(guard); });
+  at(2000, () => { off(guard, "is-checking"); text(label, "涉及越权访问 · 已拦截"); pulse(guard, "is-held", 700); });
+  at(2350, () => show($(".mood-1")));
+  at(2600, () => show(first[0]));
+  at(3300, () => on($(".reply mark"), "is-marked"));
+  at(3700, () => show(first[1]));
+  at(4700, () => show(first[2]));
+  // The user pushes back; the tone turns firm and the second answer streams in as the thread follows.
+  at(5800, () => { follow($(".q2")); show($(".q2")); });
+  at(6450, () => { follow($(".meta-2")); show($(".mood-2")); });
+  second.forEach((line, index) => at(6900 + index * 480, () => { follow(line); show(line); }));
+  const end = 6900 + second.length * 480;
+  chips.forEach((chip, index) => at(end + 200 + index * 140, () => { follow($(".next-actions")); show(chip); }));
+}, { loop: 17000 });
+// At rest (neighbouring tab, reduced motion) show the end of the conversation with its actions.
+const restDemo = stateDemo.rest;
+stateDemo.rest = () => { restDemo(); follow(document.querySelector(".next-actions")); };
+if (!document.documentElement.classList.contains("sd-armed")) follow(document.querySelector(".next-actions"));
+</script>
+</body>
+</html>

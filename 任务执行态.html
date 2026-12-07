@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任务执行态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1b1b24;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+.page{position:relative;width:2000px;height:1052px;margin:0 auto;overflow:hidden;background:#fff}
+
+/* Heading */
+.eyebrow{position:absolute;left:145px;top:10px;margin:0;color:#6d5df6;font-size:13px;line-height:20px;font-weight:600;letter-spacing:3px}
+h1{position:absolute;left:146px;top:52px;margin:0;color:#16161f;font-size:48px;line-height:62px;font-weight:400;letter-spacing:1px}
+.definition{position:absolute;left:145px;top:143px;margin:0;color:#56575f;font-size:20px;line-height:28px}
+
+/* Holographic frame */
+.scene{position:absolute;left:118px;top:290px;width:1078px;height:643px;overflow:hidden;border-radius:40px;
+  background:
+    radial-gradient(ellipse 9% 34% at 0% 30%,#1d3fe0 0,transparent 100%),
+    radial-gradient(ellipse 7% 20% at 0% 62%,#ffc2a6 0,transparent 100%),
+    radial-gradient(ellipse 9% 22% at 0% 86%,#4fc9d6 0,transparent 100%),
+    radial-gradient(ellipse 14% 10% at 12% 100%,#f5a6c4 0,transparent 100%),
+    radial-gradient(ellipse 30% 9% at 30% 0%,#4f73f2 0,transparent 100%),
+    radial-gradient(ellipse 24% 8% at 50% 100%,#77b6f0 0,transparent 100%),
+    radial-gradient(ellipse 16% 40% at 100% 40%,#b48af0 0,transparent 100%),
+    linear-gradient(100deg,#8a7ff0 0%,#c6b6f6 35%,#d2c4f8 60%,#c19df2 100%)}
+.scene::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:soft-light;
+  background:
+    repeating-radial-gradient(ellipse at 6% 70%,#fff0 0 9px,#fff 10px 11px,#fff0 12px 22px),
+    repeating-radial-gradient(ellipse at 40% -30%,#fff0 0 13px,#fff 14px 15px,#fff0 16px 30px)}
+.glass{position:absolute;left:22px;top:20px;width:1035px;height:603px;border:3px solid #fff;border-radius:30px;background:#ffffff3d}
+.board{position:absolute;left:39px;top:38px;width:1000px;height:567px;overflow:hidden;border-radius:14px;background:#fff}
+
+/* Steps (board coordinates = page - 157/328) */
+.step-num{position:absolute;left:31px;color:#8f73e3;font-size:32px;line-height:40px;font-weight:300}
+.step-line{position:absolute;left:46px;width:0;border-left:1.5px dotted #d8d8de}
+.step{position:absolute;left:85px;width:241px;padding:22px 31px 0;border:1.5px solid transparent;border-radius:14px;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(160deg,#b9a5ee,#a6dde8 55%,#9c86e6) border-box}
+.step h2{margin:0;color:#1c1838;font-size:18px;line-height:20px;font-weight:600}
+.step p{display:flex;align-items:center;gap:15px;margin:0;color:#8f8f97;font-size:14px;line-height:20px}
+.step p img{width:26px;height:26px;opacity:.6;filter:grayscale(1)}
+.dots{display:flex;gap:7.6px;margin-top:22px}
+.dots i{width:5px;height:5px;border-radius:50%;background:#5c5878}
+.step-one{top:84px;height:96px}
+.step-two{top:196px;height:147px}
+.step-two p:first-of-type{margin-top:15px}
+.step-two p+p{margin-top:16px}
+.step-three{top:359px;height:131px}
+.step-three p:first-of-type{margin-top:16px}
+.step-three p+p{margin-top:6px}
+
+/* Process window */
+.window{position:absolute;left:363px;top:50px;width:700px;height:470px;border-top-left-radius:30px;
+  border-top:1.5px solid transparent;border-left:1.5px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#9f8de4,#d7e3f2 80%,#fff0) border-box;
+  -webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.window-dots{position:absolute;left:33px;top:28px;display:flex;gap:9px}
+.window-dots i{width:14px;height:14px;border-radius:50%;background:#d7e7fb}
+.log{position:absolute;left:57px;top:93px;width:580px;color:#34343c;font-size:19px;line-height:30px}
+.log p{margin:0}
+.log .muted{display:flex;align-items:center;gap:8px;color:#a9a9b1}
+.log svg{flex:none;width:20px;height:20px}
+.log .thinking{margin-top:20px}
+.log .tool{margin-top:33px}
+.log .tool + p{margin-top:23px}
+
+/* Copy */
+.copy{position:absolute;left:1277px;top:398px;width:540px}
+.copy h2{margin:0;color:#111;font-size:40px;line-height:58px;font-weight:600}
+.tags{display:flex;gap:14px;margin-top:20px}
+.tags span{padding:4px 11px;border-radius:3px;background:#f4f4f7;color:#55565e;font-size:19px;line-height:30px}
+.copy p{margin:12px 0 0;color:#62636b;font-size:18px;line-height:30px}
+.progress{position:absolute;left:1277px;top:787px;width:506px;height:31px;padding:0;border:0;cursor:pointer;
+  background:linear-gradient(#e6e6ea,#e6e6ea) center/100% 3px no-repeat}
+.progress i{display:block;width:259px;height:3px;background:#141414;transition:margin-left 500ms cubic-bezier(.22,1,.36,1)}
+.progress:focus-visible{outline:2px solid #6d5df6;outline-offset:4px}
+
+/* Second view: 变化可控, reached via the progress bar */
+.view{transition:opacity 400ms ease,visibility 0s}
+.view-control{opacity:0;visibility:hidden}
+.page.is-control .view-process{opacity:0;visibility:hidden}
+.page.is-control .view-control{opacity:1;visibility:visible}
+.page.is-control .progress i{margin-left:auto}
+/* 变化可控 board (board coordinates = page - 157/328) */
+.control-back{position:absolute;left:213px;top:212px;width:370px;height:270px;padding:12px 16px;border-radius:14px;background:#fff;box-shadow:0 6px 26px #6a75a018}
+.control-back i{display:block;height:48px;border-radius:6px;background:#f4f2fd}
+.control-back i+i{height:170px;margin-top:12px;background:#eef0f6}
+.control-modal{position:absolute;left:382px;top:130px;width:396px;height:278px;padding:26px 22px;border:1.5px solid transparent;border-radius:16px;
+  background:linear-gradient(160deg,#f6f5fd,#eef4fb) padding-box,linear-gradient(160deg,#a890ec,#7fd6ef) border-box;box-shadow:0 10px 30px #5c79a81f;color:#262b37}
+.control-modal .caption{display:flex;align-items:center;gap:8px;margin:0 0 17px;color:#8c919a;font-size:13px;line-height:20px}
+.control-modal .caption svg{width:14px;height:14px}
+.control-modal .close{position:absolute;right:22px;top:24px;width:14px;height:14px}
+.control-modal h3{margin:0 0 12px;font-size:15px;font-weight:600;line-height:22px}
+.option{display:flex;align-items:center;gap:10px;height:41px;padding:0 6px;border-radius:7px;font-size:14px}
+.option.selected{background:#fff}
+.option span{display:grid;place-items:center;width:20px;height:22px;border:1px solid #e5e7ee;border-radius:4px;background:#fff;color:#999;font-size:12px}
+.option svg{width:16px;height:16px;margin-left:auto}
+.skip{position:absolute;right:22px;bottom:22px;padding:5px 11px;border:1px solid #e6e6ec;border-radius:15px;background:#fff;color:#444;font-size:13px;font-style:normal}
+.decision{position:absolute;left:283px;top:93px;display:flex;align-items:center;gap:10px;padding:13px 22px;border-radius:14px 14px 0 14px;background:#fff;box-shadow:0 6px 18px #6a75a01a;color:#1b1838;font-size:19px;font-weight:600}
+.decision i{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#b48af7,#6a4af2)}
+.decision svg{width:13px;height:13px}
+.decision-flow{display:block;width:506px;height:160px;margin-top:20px}
+.decision-flow text{font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:16px;fill:#8e8e96}
+.decision-flow .node{fill:#f7f7fa;stroke:#ededf2}
+.decision-flow .edge{fill:none;stroke:#909096;stroke-width:1}
+.copy-control p{width:510px;font-size:20px;line-height:32px;color:#45464e}
+@media(prefers-reduced-motion:reduce){.view,.progress i{transition:none}}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   The plan on the left advances step by step while the log on the right narrates the same
+   work: what was said, how long Lulu thought, which tool ran, what it found. */
+.step,.step-num{transition:opacity .6s var(--sd-ease),box-shadow .6s var(--sd-ease),color .5s ease,transform .6s var(--sd-ease)}
+.sd-armed .step:not(.is-reached){opacity:.4}
+.sd-armed .step-num:not(.is-reached){color:#cfcbe0}
+.step.is-current{transform:translateX(4px);box-shadow:0 12px 30px #7b5cf51f,0 0 0 4px #7b5cf50f}
+.step-line{transition:border-color .6s ease}
+.sd-armed .step-line:not(.is-reached){border-left-color:#eeeef2}
+.step-line.is-reached{border-left-color:#b9a5ee}
+.dots i{transition:background-color .3s ease,transform .4s var(--sd-spring)}
+.sd-armed .dots i:not(.is-on){background:#e4e2ee}
+.sd-armed .dots i.is-on{transform:scale(1.25)}
+.log .muted{transition:color .4s ease}
+/* 变化可控: the paused task recedes, the decision card springs forward, the choice is confirmed. */
+.control-back,.control-modal,.decision{transition:opacity .5s var(--sd-ease),transform .8s var(--sd-ease)}
+.page:not(.is-control) .control-back{opacity:0;transform:translateY(16px) scale(.97)}
+.page:not(.is-control) .control-modal{opacity:0;transform:translateY(24px) scale(.94)}
+.page:not(.is-control) .decision{opacity:0;transform:translateY(10px) scale(.8)}
+.page.is-control .control-modal{transition-delay:.12s;transition-timing-function:var(--sd-ease),var(--sd-spring)}
+.page.is-control .decision{transition-delay:.55s;transition-timing-function:var(--sd-ease),var(--sd-spring)}
+.option.selected{transition:background-color .4s ease,box-shadow .4s ease}
+.page.is-control .option.selected{animation:option-pick 1.6s var(--sd-ease) .9s both}
+@keyframes option-pick{0%{background:transparent}40%{background:#fff;box-shadow:0 0 0 2px #a890ec}100%{background:#fff;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.control-back,.control-modal,.decision{transition:none}.page.is-control .option.selected{animation:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">任务执行态</p>
+  <h1>自助推进工作、过程可见、可控</h1>
+  <p class="definition">状态定义：用户下达明确的设计、文档、代码或资产整理任务。</p>
+
+  <section class="scene" aria-label="任务执行过程">
+    <div class="glass"></div>
+    <div class="board">
+      <div class="view view-process">
+        <span class="step-num" style="top:111px">01</span>
+        <span class="step-num" style="top:248px">02</span>
+        <span class="step-num" style="top:403px">03</span>
+        <span class="step-line" style="top:156px;height:80px" aria-hidden="true"></span>
+        <span class="step-line" style="top:304px;height:84px" aria-hidden="true"></span>
+
+        <article class="step step-one"><h2>解析PRD</h2><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+        <article class="step step-two"><h2>检索&amp;核验</h2><p data-sd><img src="./assets/设计规范.svg" alt="">设计规范</p><p data-sd><img src="./assets/组件资产.svg" alt="">组件/资产</p></article>
+        <article class="step step-three"><h2>生成设计</h2><p data-sd>生成首页</p><p data-sd>生成详情页</p></article>
+
+        <div class="window">
+          <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="log">
+            <p data-type>收到，我按你给的知识库来产出设计稿；我会先读取其中的页面内容和结构，再直接产出可预览的设计稿。</p>
+            <p class="muted thinking" data-sd>正在思考&nbsp; <span class="secs">24</span>秒 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="#a9a9b1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+            <p class="muted tool" data-sd><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5" stroke="#a9a9b1" stroke-width="1.3"/><path d="m6 8 2 2-2 2M10 12h3" stroke="#a9a9b1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>读取并解析知识库文档</span></p>
+            <p data-type>已读取【退款流程优化】需求文档，识别到2部分需求</p>
+            <p class="muted tool" data-sd><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.6 3.2a4 4 0 0 0-4.9 5.2L3.3 12.8a1.8 1.8 0 0 0 2.5 2.5l4.4-4.4a4 4 0 0 0 5.2-4.9l-2.4 2.4-2.3-.6-.6-2.3Z" stroke="#a9a9b1" stroke-width="1.3" stroke-linejoin="round"/></svg><span>激活 Skill: Requirement&nbsp; Clarification（需求澄清）</span></p>
+            <p data-type>提取业务目标、识别用户角色、比对现有设计系统规范。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="view view-control" aria-hidden="true">
+        <div class="control-back" aria-hidden="true"><i></i><i></i></div>
+        <div class="control-modal">
+          <p class="caption"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="#8c919a" stroke-width="1.2"/><path d="M6.4 6.3a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.5-.7 1v.4M8 11.2v.1" stroke="#8c919a" stroke-width="1.2" stroke-linecap="round"/></svg>需要你来做个决定</p>
+          <svg class="close" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8" stroke="#1b1b24" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <h3>按钮圆角规范确认</h3>
+          <div class="option selected"><span>1</span>继续使用现有组件<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="#1b1b24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="option"><span>2</span>补充百度APP组件</div>
+          <em class="skip">跳过</em>
+        </div>
+        <div class="decision"><i><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>决策</div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="copy view view-process">
+    <h2>过程可见</h2>
+    <div class="tags"><span>执行可见</span><span>实时反馈</span></div>
+    <p>把任务拆成可理解的阶段，展示当前动作、完成项和下一步；技术日志按需展开。</p>
+  </aside>
+  <aside class="copy copy-control view view-control" aria-hidden="true">
+    <h2>变化可控</h2>
+    <div class="tags"><span>实时响应</span><span>人机协同</span><span>结果可控</span></div>
+    <p>关键决策不盲猜，把主动性用于减少用户负担，把确认用在真正需要用户决策的环节。</p>
+    <svg class="decision-flow" viewBox="0 0 506 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="明确任务，补齐上下文，判断是否可逆、是否授权和影响范围，推进流程或用户决策，最终交付">
+      <defs><marker id="decision-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#909096"/></marker></defs>
+      <g class="edge">
+        <path d="M89 80H104" marker-end="url(#decision-arrow)"/>
+        <path d="M211 80H226" marker-end="url(#decision-arrow)"/>
+        <path d="M218 80V20H226" marker-end="url(#decision-arrow)"/>
+        <path d="M218 80V140H226" marker-end="url(#decision-arrow)"/>
+        <path d="M318 20H324V140H318M318 80H324"/>
+        <path d="M324 80H330V51H336" marker-end="url(#decision-arrow)"/>
+        <path d="M330 80V110H336" marker-end="url(#decision-arrow)"/>
+        <path d="M426 51H432V110H426M432 80H442" marker-end="url(#decision-arrow)"/>
+      </g>
+      <g class="node">
+        <rect x="0.5" y="63" width="88" height="34" rx="2"/><rect x="106" y="63" width="105" height="34" rx="2"/>
+        <rect x="228" y="3" width="90" height="34" rx="2"/><rect x="228" y="63" width="90" height="34" rx="2"/><rect x="228" y="123" width="90" height="34" rx="2"/>
+        <rect x="338" y="34" width="88" height="34" rx="2"/><rect x="338" y="93" width="88" height="34" rx="2"/><rect x="444" y="63" width="58" height="34" rx="2"/>
+      </g>
+      <g text-anchor="middle" dominant-baseline="middle">
+        <text x="44" y="81">明确任务</text><text x="158" y="81">补齐上下文</text>
+        <text x="273" y="21">是否可逆</text><text x="273" y="81">是否授权</text><text x="273" y="141">影响范围</text>
+        <text x="382" y="52">推进流程</text><text x="382" y="111">用户决策</text><text x="473" y="81">交付</text>
+      </g>
+    </svg>
+  </aside>
+
+  <button class="progress" type="button" aria-label="切换到变化可控"><i></i></button>
+</main>
+<script>
+const page = document.querySelector(".page");
+const progress = document.querySelector(".progress");
+function setTaskView(control) {
+  page.classList.toggle("is-control", control);
+  progress.setAttribute("aria-label", control ? "切换到过程可见" : "切换到变化可控");
+  document.querySelectorAll(".view-process").forEach((view) => view.setAttribute("aria-hidden", String(control)));
+  document.querySelectorAll(".view-control").forEach((view) => view.setAttribute("aria-hidden", String(!control)));
+}
+progress.addEventListener("click", () => setTaskView(!page.classList.contains("is-control")));
+// The showcase page drives this view from its scroll position.
+window.taskView = { isControl: () => page.classList.contains("is-control"), set: setTaskView };
+</script>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, off, type, count }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const steps = $$(".step");
+  const nums = $$(".step-num");
+  const lines = $$(".step-line");
+  const logs = $$(".log > p");
+  const reach = (index, time) => at(time, () => {
+    if (index > 0) { off(steps[index - 1], "is-current"); on(lines[index - 1], "is-reached"); }
+    on(steps[index], "is-reached");
+    on(steps[index], "is-current");
+    on(nums[index], "is-reached");
+  });
+  // Work in progress shimmers, then settles once the result is in.
+  const working = (element, from, to) => {
+    at(from, () => { show(element); on(element.querySelector("span"), "sd-shimmer-on"); });
+    at(to, () => off(element.querySelector("span"), "sd-shimmer-on"));
+  };
+
+  reach(0, 200);
+  $$(".dots i").forEach((dot, index) => at(400 + index * 90, () => on(dot, "is-on")));
+  const intro = type(logs[0], 300, { speed: 18 });
+  at(500 + intro, () => show(logs[1]));
+  count($(".secs"), 1, 24, 500 + intro, 1300);
+  working(logs[2], 2000 + intro, 3100 + intro);
+  reach(1, 2300 + intro);
+  steps[1].querySelectorAll("p").forEach((item, index) => at(2600 + intro + index * 250, () => show(item)));
+  const found = type(logs[3], 3200 + intro, { speed: 20 });
+  working(logs[4], 3500 + intro + found, 4800 + intro + found);
+  reach(2, 3800 + intro + found);
+  steps[2].querySelectorAll("p").forEach((item, index) => at(4100 + intro + found + index * 250, () => show(item)));
+  type(logs[5], 4900 + intro + found, { speed: 20 });
+}, { loop: 13000 });
+</script>
+</body>
+</html>

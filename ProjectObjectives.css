@@ -1,0 +1,165 @@
+.objective-section {
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  background: white;
+}
+
+.objective-section .story-banner {
+  background: #b9b8f2;
+}
+
+/* Artwork sits on its own layer so it can be softened without touching the copy above.
+   The banner itself must stay unclipped: the pills panel intentionally extends past its right edge.
+   The layer overhangs by 24px so the blur has real pixels to sample, then is clipped back to
+   the banner's rounded rect — no transform, so the clip stays exactly on the banner bounds. */
+.objective-section .story-banner::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  z-index: 0;
+  background: url("./assets/objective-bg.jpg") center / cover;
+  filter: blur(10px) saturate(1.08);
+  clip-path: inset(24px round 20px);
+}
+
+/* Soft lavender wash from the left keeps the heading readable over the brighter art. */
+.objective-section .story-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(150 146 232 / 55%) 0%, rgb(150 146 232 / 28%) 30%, rgb(150 146 232 / 0%) 52%);
+  pointer-events: none;
+}
+
+/* Pills keep their absolute placement from the base styles; only lift both above the scrim. */
+.objective-section .story-banner-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.objective-section .objective-pills {
+  z-index: 2;
+}
+
+.objective-section .story-banner-copy h2,
+.objective-section .story-banner-copy p {
+  text-shadow: 0 1px 14px rgb(60 52 160 / 30%);
+}
+
+.objective-section .story-banner-copy small,
+.objective-section .mode-cards small {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.objective-section .story-banner-copy h2 {
+  margin: 16px 0 20px;
+  font: 600 40px/56px "PingFang SC", sans-serif;
+  letter-spacing: -1px;
+}
+
+.objective-section .story-banner-copy p {
+  margin: 0;
+  line-height: 26px;
+}
+
+.objective-section .objective-pills {
+  padding: 0;
+  align-items: center;
+  background: linear-gradient(135deg, rgb(255 255 255 / 82%), rgb(246 247 255 / 65%) 54%, rgb(236 240 255 / 72%));
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  backdrop-filter: blur(16px) saturate(125%);
+  border-color: rgb(255 255 255 / 88%);
+  box-shadow:
+    inset 0 1px 1px white,
+    inset 0 -1px 2px rgb(183 190 218 / 35%),
+    0 7px 24px rgb(42 43 102 / 10%);
+}
+
+.objective-section .objective-pills article {
+  height: 123px;
+  padding: 15px 0 0 19px;
+}
+
+.objective-section .objective-pills b {
+  display: block;
+  font-weight: 600;
+  line-height: 34px;
+}
+
+.objective-section .objective-pills p {
+  width: 284px;
+  margin: 8px 0 0;
+  color: #515c73;
+}
+
+.objective-section > .story-title {
+  line-height: 46px;
+  letter-spacing: -1px;
+}
+
+.objective-section .mode-cards {
+  display: grid;
+  grid-template-columns: 412px 52px 410px 54px 412px;
+  gap: 0;
+}
+
+.objective-section .mode-cards article {
+  position: relative;
+  width: auto;
+  padding: 27px;
+}
+
+.objective-section .mode-cards i {
+  text-align: center;
+  font-style: normal;
+}
+
+.objective-section .mode-cards small {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.objective-section .mode-cards h3 {
+  line-height: 34px;
+}
+
+.objective-section .mode-cards p {
+  width: 312px;
+  margin: 0;
+}
+
+.objective-section .agent-card {
+  border: 1px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+    linear-gradient(115deg, #8073de, #e2a2ba, #486bdf) border-box;
+}
+
+.objective-section .agent-card::before {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 130px;
+  right: -26px;
+  top: -42px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #a8abf56b, transparent 70%);
+  filter: blur(10px);
+}
+
+.objective-section .agent-card::after {
+  content: "AGENT";
+  position: absolute;
+  right: -3px;
+  top: -33px;
+  padding: 8px 12px;
+  border: 2px solid #ffffffa6;
+  border-radius: 40px;
+  background: linear-gradient(100deg, #73d1f7, #9174ee);
+  box-shadow: 0 7px 18px #9998da45;
+  color: white;
+  font: 400 18px/24px Arial, sans-serif;
+  transform: rotate(22deg);
+}

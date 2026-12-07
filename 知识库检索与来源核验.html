@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信息查询态 · 知识库检索与来源核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#171728}
+.page{position:relative;width:1440px;height:758px;margin:0 auto;overflow:hidden;background:#fff}
+.heading{position:absolute;left:104px;top:0;width:760px;text-align:left}
+.eyebrow{margin:0;font-size:10px;line-height:28px;letter-spacing:1.8px;font-weight:600;color:#6d5df6}
+h1{margin:8px 0 0;font-size:34px;line-height:48px;font-weight:400;letter-spacing:-1px}
+.definition{margin:17px 0 0;font-size:15px;line-height:24px;color:#666}
+.definition strong{font-weight:400}
+.scene{position:absolute;left:85px;top:209px;width:776px;height:463px;overflow:hidden;border-radius:25px;background:url("./assets/IdentityBackground.svg") center/cover}
+.scene::before{content:"";position:absolute;inset:14px;border:2px solid white;border-radius:20px;background:#ffffff40}
+.scene::after{content:"";position:absolute;inset:28px;border-radius:11px;background:white}
+.diagram{position:absolute;left:40px;top:61px;z-index:1;width:1005px;height:552px;transform:scale(.708);transform-origin:top left}
+.source{position:absolute;width:100px;text-align:center;font-size:20px;line-height:30px;color:#44444e}
+.source-icon{display:flex;align-items:center;justify-content:center;width:84px;height:84px;margin:0 auto 10px;border:1px solid #fff;border-radius:21px;background:linear-gradient(145deg,#fff 15%,#fdfcfe 100%);box-shadow:0 8px 24px rgba(104,97,142,.05),0 2px 6px rgba(104,97,142,.025),inset 0 1px 0 #fff;color:#8052e6}
+.source-icon svg{width:44px;height:44px}
+.source-history{left:30px;top:123px}.source-business{left:172px;top:49px}.source-design{left:30px;top:281px}.source-components{left:162px;top:380px}
+.source-components .source-icon{border:2px solid #7953e4;box-shadow:0 8px 24px #68618e0d}
+.connectors{position:absolute;left:0;top:0;width:1005px;height:552px}
+.connection-flow{stroke:#9972ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:18 82;stroke-dashoffset:18;opacity:0;filter:drop-shadow(0 0 3px #a57bff);animation:knowledge-flow 2.2s linear infinite}
+.flow-business{animation-delay:-.55s}.flow-components{animation-delay:-1.1s}.flow-history{animation-delay:-1.65s}
+@keyframes knowledge-flow{0%{stroke-dashoffset:18;opacity:0}12%{opacity:1}78%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@media(prefers-reduced-motion:reduce){.connection-flow{animation:none;opacity:0}}
+.engine-halo{position:absolute;left:210px;top:164px;width:310px;height:238px;border-radius:50%;background:radial-gradient(ellipse,#e9e0ff 0%,#f8f5ff 48%,#fff 74%)}
+.ring{position:absolute;left:259px;top:210px;width:219px;height:126px;border:1px solid #f1ecfa;border-radius:90px}
+.ring-inner{left:266px;top:218px;width:205px;height:111px;border-color:#e9e2f6}
+.engine{position:absolute;left:273px;top:225px;width:192px;height:96px;display:flex;align-items:center;justify-content:center;border:3px solid #f9f5ff;border-radius:70px;background:linear-gradient(115deg,#4a28f6 5.53%,#6134f5 57.91%,#b979f5 99.41%);box-shadow:inset 0 3px 10px #ffffff61,0 26px 45px #7c59ee42;color:white;font-size:28px;line-height:39.2px;font-weight:600}
+.answer-outline{position:absolute;left:518px;top:103px;width:456px;height:357px}
+.outline-draw{stroke:#9870ee;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:48 152;animation:outline-reveal 4.8s linear infinite}
+.outline-draw-bottom{animation-delay:-2.4s}
+@keyframes outline-reveal{
+  0%{stroke-dashoffset:48;opacity:0}
+  8%{opacity:1}
+  90%{opacity:1}
+  100%{stroke-dashoffset:-152;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.outline-draw{animation:none;stroke-dasharray:none;stroke-dashoffset:0;opacity:1}}
+.answer-card{position:absolute;left:524px;top:110px;width:443px;height:343px;border-radius:25px;background:#fefeff;box-shadow:0 12px 28px #5d557a0a;overflow:hidden}
+.question{position:absolute;left:187px;top:29px;width:234px;height:34px;border-radius:16px;background:#000;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 9px;font-size:11.2px;line-height:11.2px;white-space:nowrap}
+.answer-body{position:absolute;left:33px;top:100px;width:388px;height:214px;background:#fff;color:#000;font-size:14px;line-height:22px}
+.answer-body p{margin:0}
+.answer-title{position:absolute;left:0;top:0;font-weight:600}
+.answer-detail{position:absolute;left:0;top:28px;white-space:nowrap}
+.citation{position:absolute;left:0;top:64px;width:388px;margin:0;border-left:3px solid #aaa;padding-left:9px;height:49px;font-size:14px;line-height:22px}
+.citation p{color:#666;white-space:nowrap}
+.citation footer{margin-top:5px;color:#8e8f8e}
+.citation a{color:#007dff;text-decoration:none}
+.external-icon{display:inline-block;width:12px;height:12px;margin-left:7px;vertical-align:middle}
+.suggestion-title{position:absolute;left:0;top:137px;font-weight:600}
+.suggestion{position:absolute;left:0;top:165px;width:379px}
+.copy{position:absolute;left:931px;top:236px;width:433px}
+.copy h2{margin:0;font-size:24.5px;font-weight:400;line-height:33px;letter-spacing:0;white-space:nowrap;color:#16161f}
+.copy-intro{margin:8px 0 0;font-size:13px;line-height:22px;color:#25252d}
+/* Four principles as a dotted list, matching the design. */
+.principles{margin:22px 0 0;padding:0;list-style:none}
+.principles li{position:relative;padding-left:22px}
+.principles li+li{margin-top:20px}
+.principles li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:#9a8bf0}
+.principles h3{margin:0;color:#1d1d2b;font-size:14px;line-height:20px;font-weight:600}
+.principles p{margin:6px 0 0;color:#8e8e96;font-size:12.5px;line-height:20px}
+.question{left:auto;right:22px;width:288px;font-size:14px}
+
+/* ── Demo run (StateDemo.js) ─────────────────────────────────────────
+   Question lands → the engine searches → each knowledge source answers in turn along its
+   branch → the answer streams in, every statement tagged by how certain it is. */
+.tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:5px;font-size:11px;line-height:19px;font-weight:500;vertical-align:1px}
+.tag-rule{color:#0f8a5f;background:#e6f6ef}
+.tag-confirm{color:#b7791f;background:#fdf3e1}
+.source-icon{transition:transform .6s var(--sd-ease),box-shadow .6s var(--sd-ease),border-color .4s ease}
+.source.is-hit .source-icon{transform:translateY(-6px) scale(1.06);border-color:#b9a6ff;box-shadow:0 14px 30px #6d5df633,0 0 0 6px #6d5df614}
+.source.is-hit span{color:#4b3bd6}
+.source span{transition:color .4s ease}
+.sd-armed .connection-flow{animation:none;opacity:0}
+.sd-armed .connection-flow.is-flowing{animation:knowledge-flow 1.1s cubic-bezier(.45,0,.25,1) 2}
+.engine{transition:transform .5s var(--sd-ease),box-shadow .5s var(--sd-ease)}
+.engine.is-busy{animation:engine-breathe 1.2s ease-in-out infinite}
+@keyframes engine-breathe{50%{transform:scale(1.05);box-shadow:inset 0 3px 10px #ffffff61,0 30px 60px #7c59ee66}}
+.ring{transition:transform .8s var(--sd-ease),opacity .8s ease}
+.engine-halo{transition:opacity .8s ease,transform 1.2s var(--sd-ease)}
+.sd-armed .engine-halo{opacity:.55;transform:scale(.9)}
+.sd-armed .engine-halo.is-lit{opacity:1;transform:scale(1.04)}
+.citation{transition:border-color .6s ease}
+.sd-armed .citation:not(.sd-in){border-left-color:transparent}
+.citation a{border-radius:4px;transition:background-color .5s ease,box-shadow .5s ease}
+.citation a.is-hit{background:#e8f2ff;box-shadow:0 0 0 3px #e8f2ff}
+@media(prefers-reduced-motion:reduce){.engine.is-busy{animation:none}}
+</style>
+<link rel="stylesheet" href="./StateDemo.css">
+</head>
+<body>
+<main class="page">
+  <header class="heading">
+    <p class="eyebrow">信息查询态 · 知识库检索与来源核验</p>
+    <h1>让设计判断有依据，结论能随读随验</h1>
+    <p class="definition"><strong>状态定义：</strong>用户查询需求、规范或组件时，Lulu 从对应知识库查找依据，在回答中标明哪些已有规定、哪些属于建议、哪些仍待确认。</p>
+  </header>
+  <section class="scene" aria-label="知识库检索与来源核验示意">
+    <div class="diagram">
+    <div class="engine-halo"></div>
+    <svg class="connectors" viewBox="0 0 1005 552" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="knowledge-line" x1="138" y1="275" x2="290" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#eee8f9"/><stop offset="1" stop-color="#9b94f5"/></linearGradient></defs>
+      <path d="M138 196C187 236 224 263 279 271M244 178C257 205 270 225 289 240M138 339C193 306 229 285 279 280M220 366C238 327 257 306 288 292" stroke="url(#knowledge-line)" stroke-width="3.5"/>
+      <!-- Each path starts at its source icon and ends beneath the capsule. -->
+      <path class="connection-flow" pathLength="100" d="M138 196C187 236 224 263 279 271"/>
+      <path class="connection-flow flow-business" pathLength="100" d="M244 178C257 205 270 225 289 240"/>
+      <path class="connection-flow flow-components" pathLength="100" d="M138 339C193 306 229 285 279 280"/>
+      <path class="connection-flow flow-history" pathLength="100" d="M220 366C238 327 257 306 288 292"/>
+      <path d="M478 276H509" stroke="#7a7bf2" stroke-width="4"/>
+      <path class="connection-flow" pathLength="100" d="M478 276H509"/>
+    </svg>
+    <div class="source source-design">
+      <div class="source-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#8052e6" stroke-width="2.5" stroke-linejoin="round"><path d="m5 9 7-5 30 30-7 8L5 12V9Z"/><path d="m12 9-4 5m10 1-4 5m10 1-4 5m10 1-4 5"/><path d="m12 39 4-13L34 5a5 5 0 0 1 8 6L24 33l-12 6Z" fill="white"/><path d="m16 26 8 7m6-23 8 6m-26 23 6-2-4-4"/></g></svg></div>
+      <span>设计规范</span>
+    </div>
+    <div class="source source-business">
+      <div class="source-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#8052e6" stroke-width="2.6" stroke-linejoin="round"><path d="M10 33V6h27v27M5 33V10h5M4 33h13l3 5h9l3-5h12v12H4V33Z"/><path d="M17 15h13M17 21h13M17 27h9"/></g></svg></div>
+      <span>业务知识</span>
+    </div>
+    <div class="source source-components">
+      <div class="source-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7.5 7.125V4.875C7.5 1.875 12 1.875 12 4.875V7.125H15.375C16.375 7.125 16.875 7.625 16.875 8.625V12.375H19.125C22.125 12.375 22.125 16.875 19.125 16.875H16.875V19.875C16.875 20.875 16.375 21.375 15.375 21.375H12V19.875C12 16.875 7.5 16.875 7.5 19.875V21.375H4.125C3.125 21.375 2.625 20.875 2.625 19.875V16.875H4.125C7.125 16.875 7.125 12.375 4.125 12.375H2.625V8.625C2.625 7.625 3.125 7.125 4.125 7.125H7.5Z" stroke="#8052e6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span>组件/资产</span>
+    </div>
+    <div class="source source-history">
+      <div class="source-icon"><svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="18" cy="18" r="14" stroke="#8052e6" stroke-width="3.5"/><path d="m29 29 10 10" stroke="#8052e6" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <span>历史案例</span>
+    </div>
+    <div class="ring"></div><div class="ring ring-inner"></div>
+    <div class="engine">检索&amp;核验</div>
+    <svg class="answer-outline" viewBox="0 0 456 357" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path class="outline-draw" pathLength="100" d="M246 1.5H28C13 1.5 1.5 13 1.5 28V189"/>
+      <path class="outline-draw outline-draw-bottom" pathLength="100" d="M454.5 168V328C454.5 344 443 355.5 427 355.5H210"/>
+    </svg>
+    <article class="answer-card" aria-label="带有来源引用的回复">
+      <div class="question" data-sd="pop">创作中心首页一定要显示近 7 天的数据吗？</div>
+      <div class="answer-body">
+        <p class="answer-title" data-sd>首页需要展示近期数据。<span class="tag tag-rule">已有规定</span></p>
+        <p class="answer-detail" data-type>PRD 没有指定统计周期，「近 7 天」是设计建议。</p>
+        <blockquote class="citation" data-sd="left">
+          <p>“首页需展示创作者近期的阅读量与涨粉量。”</p>
+          <footer>来源 <a>《创作中心首页改版PRD》</a><svg class="external-icon" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 9 9 3M3 3h6v6" stroke="#71a5c8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></footer>
+        </blockquote>
+        <p class="suggestion-title" data-sd>设计建议<span class="tag tag-confirm">待你确认</span></p>
+        <p class="suggestion" data-type>首版可以默认展示近 7 天的数据，在阅读量和涨粉量上方统一标注「近 7天」，让创作者一眼看清统计范围。</p>
+      </div>
+    </article>
+    </div>
+  </section>
+  <aside class="copy">
+    <h2>有据可查，所见即所得</h2>
+    <p class="copy-intro">让用户在同一条回复里判断：哪些要求可以直接用于设计，哪些决定还需要和需求方确认。</p>
+    <ul class="principles">
+      <li><h3>先给答案</h3><p>围绕问题直接回答，把关键结论放在前面，避免让用户自行拼凑。</p></li>
+      <li><h3>来源就近呈现</h3><p>规范、数据和外部结论旁边附可核验来源，并支持展开对应原文摘要。</p></li>
+      <li><h3>依据分级</h3><p>文案润色和创意建议无需强行引用；事实结论、具体数值和项目规则必须交代依据。</p></li>
+      <li><h3>未命中明确降级</h3><p>查不到时说明尚未找到依据，将设计建议与已验证事实分开，避免把推测写成要求。</p></li>
+    </ul>
+  </aside>
+</main>
+<script src="./StateDemo.js"></script>
+<script>
+stateDemo.define(({ at, show, on, off, pulse, type }) => {
+  const $ = (selector) => document.querySelector(selector);
+  const flows = [...document.querySelectorAll(".connection-flow")];
+  const engine = $(".engine");
+  const halo = $(".engine-halo");
+  // Branch order follows the path geometry: history, business, design, components, then answer.
+  const sources = [".source-history", ".source-business", ".source-design", ".source-components"].map($);
+  at(250, () => show($(".question")));
+  at(900, () => { on(engine, "is-busy"); on(halo, "is-lit"); });
+  sources.forEach((source, index) => at(1250 + index * 330, () => {
+    pulse(source, "is-hit", 1100);
+    // Restart the flow animation for this branch.
+    off(flows[index], "is-flowing");
+    void flows[index].getBoundingClientRect();
+    pulse(flows[index], "is-flowing", 2200);
+  }));
+  at(2900, () => { off(engine, "is-busy"); pulse(flows[4], "is-flowing", 2200); });
+  at(3300, () => show($(".answer-title")));
+  const detail = type($(".answer-detail"), 3550, { speed: 20 });
+  at(3800 + detail, () => show($(".citation")));
+  at(4500 + detail, () => pulse($(".citation a"), "is-hit", 1400));
+  at(5000 + detail, () => show($(".suggestion-title")));
+  type($(".suggestion"), 5300 + detail, { speed: 16 });
+}, { loop: 12000 });
+</script>
+</body>
+</html>

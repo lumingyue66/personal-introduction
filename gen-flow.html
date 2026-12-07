@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lulu · 生成流程演示</title>
+<style>
+/* Same 2000 × 1128 canvas as Lulu-工作台.html (1cqw = 20px), scaled to fit the window. */
+*{box-sizing:border-box}
+html,body{margin:0;background:#faf9fd;overflow:hidden}
+body{color:#181818;font-family:"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.fit{position:relative;width:100%;overflow:hidden}
+.stage{--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  position:absolute;left:0;top:0;width:2000px;height:1128px;overflow:hidden;container-type:inline-size;background:#faf9fd;transform-origin:0 0}
+.surface{position:absolute;inset:0 .65cqw 0 4.3cqw;background:#fff;border-radius:1.25cqw}
+.sidebar{position:absolute;left:0;top:21.6cqw;width:4.3cqw;display:grid;gap:2.45cqw}
+.sidebar span{display:grid;justify-items:center;gap:.22cqw;font-size:.86cqw;color:#495061}
+.sidebar img{width:1.55cqw;height:1.55cqw}
+.avatar{position:absolute;left:1.05cqw;bottom:1.45cqw;width:2.2cqw;border-radius:50%}
+
+.home{position:absolute;inset:0;transition:opacity .6s ease,filter .7s var(--ease),transform .9s var(--ease)}
+.home h1{position:absolute;left:27.95cqw;top:15.35cqw;margin:0;font-size:2.25cqw;line-height:1.4;font-weight:600}
+.modes,.refs{position:absolute;display:flex;align-items:center}
+.modes{left:41.65cqw;top:20cqw;gap:.3cqw}
+.modes span,.refs span{display:flex;align-items:center;justify-content:center;gap:.28cqw}
+.modes span{border-radius:2cqw;width:6.5cqw;height:2.25cqw;font-size:.84cqw;color:#505461}
+.modes .active{color:#fff;background:#000}.modes img{width:.86cqw}
+.refs{left:24.5cqw;top:26.95cqw;gap:.85cqw;z-index:1}
+.refs span{position:relative;width:6.95cqw;height:2.55cqw;gap:.32cqw;border:.065cqw solid #fff;border-radius:2cqw;
+  background:linear-gradient(#fcfbfc,#f8f7fb);box-shadow:0 .12cqw .46cqw #5b526410;color:#454545;font-size:.98cqw;font-weight:500;white-space:nowrap;
+  transition:transform .3s var(--ease),box-shadow .3s ease}
+.refs img,.refs svg{display:block;width:1cqw;height:1cqw;flex:none}
+.refs span.is-pressed{transform:scale(.95);box-shadow:0 0 0 .2cqw #d9d2ff}
+.glow{position:absolute;left:24.5cqw;top:30.3cqw;width:53.5cqw;height:9.6cqw;border-radius:1.7cqw;z-index:0;overflow:hidden;
+  background:linear-gradient(110deg,#ffd6ea,#d2f0ff 35%,#d6ccff 60%,#ffd6ea 85%,#d2f0ff);background-size:220% 100%;
+  filter:blur(1.4cqw) saturate(1.05);transform:scale(1.025,1.12);opacity:.7;
+  animation:glow-breathe 7s ease-in-out infinite,glow-pan 16s ease-in-out infinite alternate}
+.glow::before,.glow::after{content:"";position:absolute;top:-35%;width:42%;height:170%;border-radius:50%}
+.glow::before{left:-8%;background:radial-gradient(closest-side,#ffc2df,#ffc2df00);animation:glow-drift-a 11s ease-in-out infinite alternate}
+.glow::after{right:-8%;background:radial-gradient(closest-side,#bfe7ff,#c6b8ff99 55%,#c6b8ff00);animation:glow-drift-b 13s ease-in-out infinite alternate}
+.hint{position:absolute;left:51.8%;bottom:4.3%;transform:translateX(-50%);text-align:center;color:#89898e;font-size:.8cqw}
+.hint img{display:block;margin:.8cqw auto 0;width:1.1cqw}
+@keyframes glow-breathe{0%,100%{opacity:.55}50%{opacity:.8}}
+@keyframes glow-pan{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes glow-drift-a{from{transform:translate(0,0) scale(1)}to{transform:translate(95%,6%) scale(1.18)}}
+@keyframes glow-drift-b{from{transform:translate(0,4%) scale(1.1)}to{transform:translate(-110%,-4%) scale(.95)}}
+
+/* Composer travels from the hero position into the chat dock */
+.composer{position:absolute;z-index:3;left:490px;top:606px;width:1070px;height:192px;border-radius:34px;isolation:isolate;overflow:hidden;border:2.6px solid transparent;
+  background:linear-gradient(180deg,#ffffffd9,#ffffffad),linear-gradient(110deg,#fde9f3,#e8f6ff 52%,#efeaff);
+  -webkit-backdrop-filter:blur(32px) saturate(1.6);backdrop-filter:blur(32px) saturate(1.6);
+  box-shadow:inset 0 1.6px 0 #fff,inset 0 16px 32px #ffffffb3,0 10px 28px #7d74c414;
+  transition:left .9s var(--ease),top .9s var(--ease),width .9s var(--ease),height .9s var(--ease),box-shadow .6s ease,background .6s ease,opacity .45s ease,transform .6s var(--ease)}
+.composer::before{content:"";position:absolute;z-index:-1;inset:-2.6px;border-radius:inherit;padding:2.6px;
+  background:linear-gradient(110deg,#f6bed6,#c6efff 16%,#a9a0ff 33%,#f8c4df 50%,#c6efff 66%,#a9a0ff 82%,#f6bed6);background-size:300% 100%;
+  animation:border-shimmer 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .9s var(--ease)}
+.composer::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none;
+  transition:opacity .9s var(--ease)}
+@keyframes border-shimmer{from{background-position:0% 0}to{background-position:300% 0}}
+.ci{position:absolute;inset:0;transition:opacity .4s ease}
+.ci-home .c-link{position:absolute;left:28px;top:20px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:6px;background:#eef5ff;color:#1677ff;font-size:17px;
+  opacity:0;transform:scale(.85);transform-origin:0 50%;transition:opacity .3s ease,transform .5s var(--spring)}
+.ci-home .c-link.in{opacity:1;transform:none}
+.ci-home .c-link svg{width:14px;height:14px}
+.ci-home .c-text{position:absolute;left:28px;top:28px;font-size:22.4px;line-height:1.45;color:#9492a3;white-space:nowrap;transition:top .35s var(--ease)}
+.ci-home .c-text.has-link{top:60px;color:#181818}
+.ci-home .c-text.caret::after{content:"";display:inline-block;width:2px;height:24px;margin-left:2px;vertical-align:-4px;background:#8f8aa8;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.ci-home .tools{position:absolute;left:2.5%;bottom:15%;display:flex;align-items:center;gap:23px;font-size:19px}
+.ci-home .tools span{display:flex;align-items:center;gap:6px}.ci-home .tools img{width:21px}.ci-home .tools .arrow{width:13px}
+.send{position:absolute;right:2.5%;bottom:13%;width:42px;height:42px;border-radius:50%}
+.send img{display:block;width:100%;height:100%}
+.send i{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#000;opacity:0;transform:scale(.6);transition:opacity .3s ease,transform .45s var(--spring)}
+.send.is-on i{opacity:1;transform:none}
+.send i svg{width:20px;height:20px}
+.ci-chat{opacity:0}
+.ci-chat .c-ph{position:absolute;left:28px;top:24px;color:#9a9aa4;font-size:19px;word-spacing:6px}
+.ci-chat .c-plus{position:absolute;left:28px;bottom:26px;width:24px;height:24px}
+.ci-chat .c-stop{position:absolute;right:20px;bottom:20px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#000}
+.ci-chat .c-stop::after{content:"";width:14px;height:14px;border-radius:3px;background:#fff}
+
+.chat{position:absolute;inset:0;pointer-events:none}
+.chat-head{position:absolute;left:106px;top:16px;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500;opacity:0;transform:translateY(-8px);transition:opacity .5s ease .3s,transform .7s var(--ease) .3s}
+.chat-head svg{width:18px;height:18px}
+.chat-menu{position:absolute;right:34px;top:20px;width:22px;height:22px;opacity:0;transition:opacity .5s ease .4s}
+.thread-view{position:absolute;left:539px;top:60px;width:1008px;height:830px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
+.thread{display:flex;flex-direction:column;padding:15px 0 30px;transform:translateY(calc(var(--scroll,0px) * -1));transition:transform .9s var(--ease)}
+.u-link{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border:1px solid #ececf1;border-radius:8px;background:#fff;font-size:19px}
+.u-link svg{width:17px;height:17px}
+.u-bubble{align-self:flex-end;margin:14px 0 0;padding:12px 20px;border-radius:24px 24px 6px 24px;background:#1f2a30;color:#fff;font-size:20px;line-height:32px;transform-origin:100% 50%;box-shadow:0 6px 16px #1f2a3026}
+.r{margin:0;font-size:18px;line-height:28px;color:#1b1b24}
+.r-intro{margin-top:70px}
+.r-think{margin-top:19px;display:flex;align-items:center;gap:6px;color:#8e8e96}
+.r-think svg{width:18px;height:18px;flex:none}
+.r-think.shimmer .think-text{background:linear-gradient(90deg,#8e8e96 0 38%,#6d5df6 50%,#8e8e96 62% 100%) 100% 0/260% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{background-position:0 0}}
+.r-tool{margin-top:36px;display:flex;align-items:center;gap:8px;color:#8e8e96}
+.r-tool svg{width:20px;height:20px;flex:none}
+.r-res{margin-top:25px}
+.r-note{margin-top:14px;display:flex;align-items:center;gap:10px;color:#9a9aa4;font-size:15px}
+.r-bulb{margin-top:26px;display:flex;align-items:center;gap:6px;font-weight:600}
+.r-bulb svg{width:22px;height:22px;flex:none}
+.spin{display:inline-block;flex:none;width:16px;height:16px;border:1.6px solid #b9b9c2;border-right-color:transparent;border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.u-choice{margin-top:44px}
+.r-ok{margin-top:44px}
+.r-gen{margin-top:16px;display:flex;align-items:center;gap:10px;color:#55555e;font-size:17px}
+.r-gen .ic{display:grid;place-items:center;flex:none;width:20px;height:20px}
+.r-gen .ic svg{width:20px;height:20px}
+.r-gen em{margin-left:auto;color:#a3a3ab;font-size:15px;font-style:normal}
+.r-gen.is-done em{color:#10b96f}
+
+.done-card{margin-top:30px;border:1px solid #ececf3;border-radius:22px;background:#fff;box-shadow:0 14px 36px #5c5f8a14;overflow:hidden}
+.dc-head{position:relative;display:flex;align-items:center;gap:14px;padding:22px 26px;background:linear-gradient(110deg,#f3fbf7,#f4f2ff 60%,#eef5ff)}
+.dc-check{position:relative;display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#10b96f}
+.dc-check svg{width:22px;height:22px}
+.dc-check::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #10b96f;opacity:0}
+.done-card.in .dc-check::after{animation:ring 1.4s var(--ease) .3s 2}
+@keyframes ring{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+.dc-title{margin:0;font-size:21px;font-weight:600;line-height:30px;color:#16161f}
+.dc-sub{margin:2px 0 0;color:#8e8e96;font-size:15px}
+.dc-ruliu{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:18px;background:#fff;box-shadow:0 4px 12px #3d63dd1a;color:#3d63dd;font-size:15px;font-weight:500}
+.dc-ruliu b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#3d7bff,#2a55e5);color:#fff;font-size:13px}
+.dc-list{margin:0;padding:6px 14px;list-style:none}
+.dc-item{display:flex;align-items:center;gap:16px;height:76px;padding:0 12px;border-radius:14px}
+.dc-item + .dc-item{border-top:1px solid #f2f2f6}
+.dc-thumb{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#efecff,#e3eeff)}
+.dc-thumb svg{width:24px;height:24px}
+.dc-item h4{margin:0;font-size:17px;font-weight:600;color:#1d1d2b}
+.dc-item p{margin:3px 0 0;color:#8e8e96;font-size:14px}
+.dc-item .act{margin-left:auto;color:#6d5df6;font-size:15px}
+.dc-foot{display:flex;align-items:center;gap:12px;padding:16px 26px 22px;border-top:1px solid #f2f2f6}
+.dc-foot span{padding:9px 18px;border-radius:20px;font-size:15px}
+.dc-foot .primary{background:#000;color:#fff}
+.dc-foot .ghost{border:1px solid #e3e3ea;color:#3b3b45}
+.dc-foot small{margin-left:auto;color:#a3a3ab;font-size:14px}
+
+.taskbar{position:absolute;z-index:2;left:539px;top:900px;width:1008px;height:90px;padding:16px 28px 0;border-radius:30px 30px 0 0;background:#f4f4f8;
+  display:flex;align-items:flex-start;gap:16px;font-size:17px;color:#55555e;white-space:nowrap;
+  opacity:0;transform:translateY(40px);transition:opacity .5s ease,transform .8s var(--ease)}
+.taskbar b{color:#16161f;font-size:19px;font-weight:600}
+.tb-label{font-size:19px;color:#3b3b45}
+.tb-count{margin-left:-10px;color:#8b8c94;font-size:19px}
+.tb-step{display:flex;align-items:center;gap:6px;margin-left:12px;transition:color .4s ease}
+.tb-step.todo{color:#a3a4ac}
+.tb-step svg{width:20px;height:20px}
+.tb-step .spin{width:15px;height:15px;border-color:#55555e;border-right-color:transparent}
+.tb-step.just svg{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(.3)}}
+
+.decide{position:absolute;z-index:4;left:539px;top:660px;width:1008px;height:417px;padding:28px 28px 0;border-radius:30px;background:#fff;
+  box-shadow:0 12px 44px #5c5f8a24,0 0 0 1px #f0f0f4;opacity:0;transform:translateY(60px);pointer-events:none;transition:opacity .45s ease,transform .8s var(--ease)}
+.d-head{display:flex;align-items:center;gap:10px;height:32px;color:#8e8e96;font-size:16px}
+.d-head svg{width:20px;height:20px}
+.d-close{position:absolute;right:30px;top:36px;width:18px;height:18px}
+.d-q{margin:12px 0 14px;font-size:18px;font-weight:500;color:#1b1b24}
+.opt{position:relative;display:flex;align-items:center;gap:12px;height:50px;margin:0 -14px;padding:0 14px;border-radius:12px;font-size:18px;color:#1b1b24;
+  transition:opacity .4s ease,transform .6s var(--ease),background-color .3s ease,color .3s ease}
+.opt i{display:grid;place-items:center;width:26px;height:26px;border:1px solid #e6e6ec;border-radius:6px;color:#9a9aa4;font-size:14px;font-style:normal;transition:all .3s ease}
+.opt .arrow{position:absolute;right:16px;width:20px;height:20px;opacity:0;transition:opacity .3s ease}
+.opt.hl{background:#f5f5f8}.opt.hl .arrow{opacity:1}
+.opt.picked{background:#f1eeff;color:#4b3bd6}.opt.picked i{border-color:#6d5df6;background:#6d5df6;color:#fff}
+.opt.other{color:#b4b4bc}
+.d-group.g2{display:none}
+.decide.q2 .d-group.g1{display:none}
+.decide.q2 .d-group.g2{display:block}
+.d-foot{position:absolute;left:28px;right:28px;bottom:28px;display:flex;align-items:center;gap:16px;font-size:16px;color:#4b4c57}
+.d-foot .step{display:flex;align-items:center;gap:6px}
+.d-foot .step b{display:grid;place-items:center;width:19px;height:19px;border:1.4px solid currentColor;border-radius:50%;font-size:11px;font-weight:500;transition:all .3s ease}
+.d-foot .step.dim{color:#a3a4ac}
+.d-foot .step.ok b{border-color:#10b96f;background:#10b96f;color:#fff}
+.d-foot .skip{margin-left:auto;padding:6px 14px;border:1px solid #e6e6ec;border-radius:20px}
+
+.cursor{position:absolute;z-index:9;left:0;top:0;width:34px;opacity:0;pointer-events:none;transition:transform .8s var(--ease),opacity .3s ease}
+.cursor img{display:block;width:100%;transform:translate(-6%,-5%);filter:drop-shadow(0 2px 3px #6b509e33)}
+.cursor i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border:2px solid #a492e3;border-radius:50%;opacity:0}
+.cursor.click i{animation:ripple .45s ease-out}
+.cursor.click img{animation:press .3s var(--ease)}
+@keyframes ripple{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.7)}}
+@keyframes press{40%{transform:translate(-6%,-5%) scale(.86)}}
+
+.is-chat .home{opacity:0;filter:blur(8px);transform:translateY(-40px);pointer-events:none;transition:opacity .9s var(--ease),filter .9s var(--ease),transform .9s var(--ease)}
+/* The gradient plate under the input rides down with the composer and burns off on the way. */
+.is-chat .glow{transform:translate(18px,327px) scale(.942,.74);transition:transform .9s var(--ease)}
+.is-chat .composer{left:539px;top:958px;width:1008px;height:142px;box-shadow:0 8px 30px #5c5f8a14,0 0 0 1px #f0f0f4}
+.is-chat .composer::before{opacity:0}
+.is-chat .composer::after{opacity:1}
+.is-chat .ci-home{opacity:0}
+.is-chat .ci-chat{opacity:1;transition-delay:.35s}
+.is-chat .chat-head{opacity:1;transform:none}
+.is-chat .chat-menu{opacity:1}
+.is-chat .taskbar{opacity:1;transform:none;transition-delay:.55s}
+.is-deciding .composer,.is-deciding .taskbar{opacity:0;transform:translateY(60px);transition-delay:0s}
+.is-deciding .decide{opacity:1;transform:none;pointer-events:auto;transition-delay:.15s}
+
+[data-m]{transition:opacity .55s ease,transform .8s var(--ease),filter .55s ease}
+.armed [data-m]:not(.in){opacity:0;transform:translateY(16px);filter:blur(3px)}
+.armed .u-bubble:not(.in){transform:scale(.85)}
+.armed .opt:not(.in){opacity:0;transform:translateY(8px)}
+.typing::after{content:"";display:inline-block;width:2px;height:18px;margin-left:3px;vertical-align:-3px;background:currentColor;opacity:.45;animation:caret .8s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="./CompletionLayout.css">
+<link rel="stylesheet" href="./MonitorDemo.css">
+<body>
+<div class="fit">  <div class="stage" id="stage">
+    <div class="surface"></div>
+    <nav class="sidebar" aria-label="工作台导航">
+      <span><img src="assets/lulu-workspace-icons/创作.svg" alt="">创作</span>
+      <span><img src="assets/lulu-workspace-icons/项目.svg" alt="">项目</span>
+      <span><img src="assets/lulu-workspace-icons/技能.svg" alt="">技能</span>
+    </nav>
+    <img class="avatar" src="assets/lulu-workspace-icons/个人头像.svg" alt="用户头像">
+
+    <div class="home" aria-hidden="true">
+      <h1>嗨，我是 Lulu。上传需求，即刻帮你生成设计！</h1>
+      <div class="modes"><span><img src="assets/lulu-workspace-icons/竞品洞察.svg" alt="">竞品洞察</span><span class="active"><img src="assets/lulu-workspace-icons/界面设计.svg" alt="">界面设计</span><span><img src="assets/lulu-workspace-icons/资产沉淀.svg" alt="">资产沉淀</span></div>
+      <div class="refs">
+        <span class="ref-prd"><img src="assets/lulu-workspace-icons/选中对号.svg" alt="">需求链接</span>
+        <span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2v12m0-4c5 0 7-2 7-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="4" cy="2" r="1.8"/><circle cx="4" cy="14" r="1.8"/><circle cx="11" cy="4" r="1.8"/></svg>CR 链接</span>
+        <span><img src="assets/lulu-workspace-icons/竞对参考.svg" alt="">竞对参考</span>
+      </div>
+      <div class="glow"></div>
+      <div class="hint">看看Lulu怎么玩转设计<img src="assets/lulu-workspace-icons/向下查看.svg" alt=""></div>
+    </div>
+
+    <div class="chat">
+      <p class="chat-head">生成百度APP首页<svg viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="#1b1b24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+      <svg class="chat-menu" viewBox="0 0 20 20" fill="none"><circle cx="4" cy="6" r="1.6" stroke="#1b1b24" stroke-width="1.3"/><circle cx="4" cy="14" r="1.6" stroke="#1b1b24" stroke-width="1.3"/><path d="M9 6h9M9 14h9" stroke="#1b1b24" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div class="thread-view"><div class="thread" id="thread">
+        <p class="u-link" data-m><svg viewBox="0 0 16 16" fill="none"><path d="M6.6 9.4 9.4 6.6M7.2 4.6l1.3-1.3a2.6 2.6 0 0 1 3.7 3.7l-1.3 1.3M8.8 11.4l-1.3 1.3a2.6 2.6 0 0 1-3.7-3.7l1.3-1.3" stroke="#1b1b24" stroke-width="1.3" stroke-linecap="round"/></svg>https://ku.baidu-int.com</p>
+        <p class="u-bubble" data-m>生成设计稿</p>
+        <p class="r r-intro" data-m data-text="收到，我按你给的知识库来产出设计稿；我会先读取其中的页面内容和结构，再直接产出可预览的设计稿。">收到，我按你给的知识库来产出设计稿；我会先读取其中的页面内容和结构，再直接产出可预览的设计稿。</p>
+        <p class="r r-think" data-m><svg viewBox="0 0 20 20" fill="none"><path d="M8 3.5 9.3 7a2 2 0 0 0 1.2 1.2L14 9.5l-3.5 1.3a2 2 0 0 0-1.2 1.2L8 15.5l-1.3-3.5a2 2 0 0 0-1.2-1.2L2 9.5l3.5-1.3A2 2 0 0 0 6.7 7L8 3.5ZM15 2v3M13.5 3.5h3" stroke="#8e8e96" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="think-text">正在思考 24秒</span><svg viewBox="0 0 20 20" fill="none"><path d="m6 8 4 4 4-4" stroke="#8e8e96" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="r r-tool" data-m><svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="12" rx="1.5" stroke="#8e8e96" stroke-width="1.3"/><path d="m6 8 2 2-2 2M10 12h3" stroke="#8e8e96" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>读取并解析知识库文档</p>
+        <p class="r r-res" data-m data-text="已读取【退款流程优化】需求文档，识别到2部分需求">已读取【退款流程优化】需求文档，识别到2部分需求</p>
+        <p class="r r-tool" data-m><svg viewBox="0 0 20 20" fill="none"><path d="M12.6 3.2a4 4 0 0 0-4.9 5.2L3.3 12.8a1.8 1.8 0 0 0 2.5 2.5l4.4-4.4a4 4 0 0 0 5.2-4.9l-2.4 2.4-2.3-.6-.6-2.3Z" stroke="#8e8e96" stroke-width="1.3" stroke-linejoin="round"/></svg>激活 Skill: Requirement&nbsp; Clarification（需求澄清）</p>
+        <p class="r r-res" data-m data-text="提取业务目标、识别用户角色、比对现有设计系统规范。">提取业务目标、识别用户角色、比对现有设计系统规范。</p>
+        <p class="r r-note" data-m><span class="spin"></span>未说明设计平台，以及本次需求改动页面范围。</p>
+        <p class="r r-bulb" data-m><svg viewBox="0 0 22 22" fill="none"><path d="M11 6.5a4 4 0 0 0-2.4 7.2c.5.4.8 1 .8 1.6v.2h3.2v-.2c0-.6.3-1.2.8-1.6A4 4 0 0 0 11 6.5ZM9.6 18h2.8M11 2.5v1.6M4.2 5.2l1.1 1.1M17.8 5.2l-1.1 1.1M2.5 11h1.6M17.9 11h1.6" stroke="#f08a24" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>生成前，先跟你对齐两个细节</p>
+        <p class="u-bubble u-choice" data-m>百度APP · 首页 + 详情页</p>
+        <p class="r r-ok" data-m data-text="好的，按百度APP设计规范生成首页与详情页，并复用现有组件。">好的，按百度APP设计规范生成首页与详情页，并复用现有组件。</p>
+        <p class="r r-gen is-done" data-m><span class="ic"></span>生成设计稿 · 首页<em>已完成</em></p>
+        <p class="r r-gen is-done" data-m><span class="ic"></span>生成设计稿 · 详情页<em>已完成</em></p>
+
+        <article class="done-card" data-m>
+          <header class="dc-head">
+            <span class="dc-check"><svg viewBox="0 0 22 22" fill="none"><path d="m5.5 11.3 3.7 3.7 7.3-7.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div><p class="dc-title">页面已完成，已推送到如流</p><p class="dc-sub">共 4 项交付物 · 用时 3 分 12 秒</p></div>
+            <span class="dc-ruliu"><b>如</b>已推送</span>
+          </header>
+          <ul class="dc-list">
+            <li class="dc-item" data-m><span class="dc-thumb"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2.5" stroke="#6d5df6" stroke-width="1.6"/><rect x="8" y="6.5" width="8" height="4" rx="1" fill="#c9c0ff"/><path d="M8 14h8M8 17h5" stroke="#6d5df6" stroke-width="1.4" stroke-linecap="round"/></svg></span><div><h4>首页设计稿</h4><p>百度APP · 1 个页面 · 3 个状态</p></div><span class="act">预览 ›</span></li>
+            <li class="dc-item" data-m><span class="dc-thumb"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2.5" stroke="#6d5df6" stroke-width="1.6"/><path d="M8 7h8M8 10.5h8M8 14h5" stroke="#6d5df6" stroke-width="1.4" stroke-linecap="round"/><rect x="8" y="16.5" width="8" height="2" rx="1" fill="#c9c0ff"/></svg></span><div><h4>详情页设计稿</h4><p>百度APP · 1 个页面 · 4 个状态</p></div><span class="act">预览 ›</span></li>
+            <li class="dc-item" data-m><span class="dc-thumb"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v12.5A1.5 1.5 0 0 1 16.5 21h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3Z" stroke="#6d5df6" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 15.5h6" stroke="#6d5df6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h4>交互与规范说明</h4><p>关键决策 3 条 · 引用规范 12 处</p></div><span class="act">查看 ›</span></li>
+            <li class="dc-item" data-m><span class="dc-thumb"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="#6d5df6" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="#6d5df6" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="#6d5df6" stroke-width="1.6"/><path d="M17 13.5v7M13.5 17h7" stroke="#6d5df6" stroke-width="1.6" stroke-linecap="round"/></svg></span><div><h4>组件使用清单</h4><p>复用 18 个组件 · 新增 2 个</p></div><span class="act">查看 ›</span></li>
+          </ul>
+          <footer class="dc-foot"><span class="primary">在如流中查看</span><span class="ghost">继续调整</span><small>如流 · Lulu 设计助手</small></footer>
+        </article>
+      </div></div>
+    </div>
+
+    <div class="taskbar" aria-live="polite"><b>任务</b><span class="tb-label">已完成</span><span class="tb-count">（3/3）</span>
+      <span class="tb-step"></span><span class="tb-step"></span><span class="tb-step"></span>
+    </div>
+
+    <section class="composer">
+      <div class="ci ci-home">
+        <span class="c-link"><svg viewBox="0 0 16 16" fill="none"><path d="M6.6 9.4 9.4 6.6M7.2 4.6l1.3-1.3a2.6 2.6 0 0 1 3.7 3.7l-1.3 1.3M8.8 11.4l-1.3 1.3a2.6 2.6 0 0 1-3.7-3.7l1.3-1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>https://ku.baidu-int.com<svg viewBox="0 0 16 16" fill="none"><path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <div class="c-text"></div>
+        <div class="tools"><span><img src="assets/lulu-workspace-icons/添加附件(1).svg" alt=""></span><span><img src="assets/lulu-workspace-icons/界面设计.svg" style="filter:brightness(.3)" alt="">设计平台<img class="arrow" src="assets/lulu-workspace-icons/生图下拉箭头.svg" alt=""></span></div>
+        <span class="send"><img src="assets/lulu-workspace-icons/发送 · 未输入(2).svg" alt=""><i><svg viewBox="0 0 20 20" fill="none"><path d="M10 16V4M5 9l5-5 5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span>
+      </div>
+      <div class="ci ci-chat">
+        <span class="c-ph">试试输入/召唤技能 Enter 发送 Shift +Enter 换行哦</span>
+        <svg class="c-plus" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="#1b1b24" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="c-stop"></span>
+      </div>
+    </section>
+
+    <section class="decide" aria-label="需要你来做个决定">
+      <p class="d-head"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#8e8e96" stroke-width="1.3"/><path d="M8 8a2 2 0 1 1 2.7 1.9c-.5.2-.7.5-.7 1v.5M10 13.6v.1" stroke="#8e8e96" stroke-width="1.3" stroke-linecap="round"/></svg>需要你来做个决定</p>
+      <svg class="d-close" viewBox="0 0 18 18" fill="none"><path d="m4 4 10 10M14 4 4 14" stroke="#1b1b24" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <div class="d-group g1">
+        <p class="d-q">文档中未提及相关平台，识别到内容存在百度APP及百家号两个平台，请确认平台！</p>
+        <p class="opt hl"><i>1</i>百度APP<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt"><i>2</i>百家号<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt"><i>3</i>两者都有<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt other"><i>✎</i>都不是，我有其他补充</p>
+      </div>
+      <div class="d-group g2">
+        <p class="d-q">已记录平台为百度APP。本次需求涉及退款链路，请确认改动范围！</p>
+        <p class="opt"><i>1</i>首页<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt"><i>2</i>详情页<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt hl"><i>3</i>两者都有<svg class="arrow" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="#1b1b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="opt other"><i>✎</i>都不是，我有其他补充</p>
+      </div>
+      <div class="d-foot"><span class="step s1"><b>1</b>确认平台</span><span class="step s2 dim"><b>2</b>改动范围</span><span class="skip">下一步</span></div>
+    </section>
+
+    <div class="cursor" aria-hidden="true"><img src="assets/DemoCursor.svg" alt=""><i></i></div>
+  </div></div>
+<script src="./CompletionLayout.js"></script>
+<script>
+(() => {
+  const stage = document.getElementById("stage");
+  const fit = stage.parentElement;
+  const $ = (s, root = stage) => root.querySelector(s);
+  const $$ = (s, root = stage) => [...root.querySelectorAll(s)];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const monitorMode = new URLSearchParams(location.search).get("device") === "monitor";
+  document.documentElement.classList.toggle("is-monitor", monitorMode);
+
+  // Scale the 2000 × 1128 canvas to the available width.
+  const scale = () => {
+    const s = fit.clientWidth / (monitorMode ? 1600 : 2000);
+    stage.style.transform = `scale(${s})`;
+    fit.style.height = `${(monitorMode ? 900 : 1128) * s}px`;
+  };
+  addEventListener("resize", scale);
+  scale();
+
+  const thread = $("#thread");
+  const composerText = $(".c-text");
+  const link = $(".c-link");
+  const send = $(".send");
+  const cursor = $(".cursor");
+  const think = $(".r-think");
+  const thinkText = $(".think-text");
+  const opts = $$(".opt");
+  const g1Opts = $$(".g1 .opt");
+  const g2Opts = $$(".g2 .opt");
+  const decide = $(".decide");
+  const steps = $$(".tb-step");
+  const label = $(".tb-label");
+  const count = $(".tb-count");
+  const gens = $$(".r-gen");
+  const card = $(".done-card");
+
+  const ICON = {
+    done: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#10b96f"/><path d="m6 10.3 2.6 2.6 5.2-5.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    work: '<span class="spin"></span>',
+  };
+  const NAMES = ["解析PRD", "设计稿–首页", "设计稿–详情页"];
+  const setTask = (states, text, done) => {
+    steps.forEach((el, i) => {
+      const state = states[i];
+      const was = el.dataset.state;
+      el.dataset.state = state;
+      el.className = "tb-step" + (state === "todo" ? " todo" : "") + (state === "done" && was ? " just" : "");
+      el.innerHTML = state === "todo" ? (i + 1) + "." + NAMES[i] : (state === "done" ? ICON.done : ICON.work) + NAMES[i];
+    });
+    label.textContent = text;
+    count.textContent = "（" + done + "/3）";
+  };
+  const setGen = (el, state) => {
+    el.classList.toggle("is-done", state === "done");
+    $(".ic", el).innerHTML = state === "done" ? ICON.done : ICON.work;
+    $("em", el).textContent = state === "done" ? "已完成" : "生成中…";
+  };
+
+  // Keep `el` in view above the docked composer, like a chat scrolling to its newest line.
+  const follow = (el, limit = 880) => {
+    if (monitorMode) limit -= 220;
+    const bottom = el.offsetTop + el.offsetHeight + 12;
+    thread.style.setProperty("--scroll", Math.max(0, bottom - (limit - 60)) + "px");
+  };
+  const aim = (x, y) => { cursor.style.transform = "translate(" + x + "px," + y + "px)"; };
+  const pointAt = (el, rx = 0.5, ry = 0.5) => {
+    const r = el.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    const s = sr.width / stage.offsetWidth;
+    aim((r.left + r.width * rx - sr.left) / s, (r.top + r.height * ry - sr.top) / s);
+  };
+  const click = () => { cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click"); };
+
+  let run = 0;
+  const sleep = (ms, id) => new Promise((resolve, reject) => setTimeout(() => (id === run ? resolve() : reject()), ms));
+  const type = async (el, text, speed, id) => {
+    el.classList.add("typing");
+    const chars = Array.from(text);
+    for (let i = 1; i <= chars.length; i += i % 3 === 0 ? 2 : 1) {
+      el.textContent = chars.slice(0, i).join("");
+      await sleep(/[，。；、！]/.test(chars[i - 1]) ? speed * 5 : speed, id);
+    }
+    el.textContent = text;
+    el.classList.remove("typing");
+  };
+  const show = (el) => el.classList.add("in");
+
+  // Rest frame: the finished conversation with the completion card.
+  const rest = () => {
+    run += 1;
+    completionLayout.rest();
+    stage.classList.remove("armed", "is-deciding");
+    stage.classList.add("is-chat");
+    $$("[data-text]").forEach((el) => { el.textContent = el.dataset.text; el.classList.remove("typing"); });
+    think.classList.remove("shimmer");
+    thinkText.textContent = "正在思考 24秒";
+    gens.forEach((el) => setGen(el, "done"));
+    setTask(["done", "done", "done"], "已完成", 3);
+    cursor.style.opacity = "0";
+    thread.style.setProperty("--scroll", "0px");
+  };
+
+  const reset = () => {
+    completionLayout.reset();
+    stage.classList.add("armed");
+    stage.classList.remove("is-chat", "is-deciding");
+    $$(".in").forEach((el) => el.classList.remove("in"));
+    $$("[data-text]").forEach((el) => { el.textContent = ""; });
+    thread.style.setProperty("--scroll", "0px");
+    composerText.textContent = "";
+    composerText.className = "c-text";
+    link.classList.remove("in");
+    send.classList.remove("is-on");
+    $(".ref-prd").classList.remove("is-pressed");
+    opts.forEach((o, i) => { o.classList.toggle("hl", i === 0); o.classList.remove("picked"); });
+    decide.classList.remove("q2");
+    $(".s1").classList.remove("ok");
+    $(".s2").classList.add("dim");
+    think.classList.add("shimmer");
+    thinkText.textContent = "正在思考";
+    gens.forEach((el) => setGen(el, "work"));
+    setTask(["work", "todo", "todo"], "进行中", 0);
+    cursor.style.opacity = "0";
+    aim(1250, 980);
+  };
+
+  const play = async () => {
+    if (reduce.matches) { rest(); return; }
+    const id = ++run;
+    reset();
+    try {
+      // 1. Home: type the hint, then the user attaches the PRD link and sends.
+      composerText.classList.add("caret");
+      await type(composerText, "上传 PRD 或直接输入你的想法，Lulu 帮你即刻生成设计稿", 45, id);
+      await sleep(700, id);
+      composerText.textContent = "";
+      cursor.style.opacity = "1";
+      pointAt($(".ref-prd"));
+      await sleep(850, id);
+      click();
+      $(".ref-prd").classList.add("is-pressed");
+      await sleep(250, id);
+      $(".ref-prd").classList.remove("is-pressed");
+      show(link);
+      composerText.classList.add("has-link");
+      await sleep(400, id);
+      pointAt($(".composer"), 0.25, 0.45);
+      await type(composerText, "生成设计稿", 110, id);
+      composerText.classList.remove("caret");
+      send.classList.add("is-on");
+      await sleep(250, id);
+      pointAt(send);
+      await sleep(800, id);
+      click();
+      await sleep(300, id);
+      cursor.style.opacity = "0";
+
+      // 2. The composer docks and the conversation starts.
+      stage.classList.add("is-chat");
+      await sleep(450, id);
+      show($(".u-link"));
+      await sleep(180, id);
+      show($(".u-bubble"));
+      await sleep(700, id);
+      const intro = $(".r-intro");
+      show(intro);
+      await type(intro, intro.dataset.text, 22, id);
+      show(think);
+      follow(think);
+      await sleep(1600, id);
+      think.classList.remove("shimmer");
+      thinkText.textContent = "正在思考 24秒";
+
+      // 3. Read the PRD, activate the skill, surface the gaps.
+      const tools = $$(".r-tool");
+      const results = $$(".r-res");
+      show(tools[0]); follow(tools[0]);
+      await sleep(700, id);
+      show(results[0]); follow(results[0]);
+      await type(results[0], results[0].dataset.text, 26, id);
+      setTask(["done", "todo", "todo"], "已完成", 1);
+      await sleep(400, id);
+      show(tools[1]); follow(tools[1]);
+      await sleep(700, id);
+      show(results[1]); follow(results[1]);
+      await type(results[1], results[1].dataset.text, 26, id);
+      await sleep(300, id);
+      const note = $(".r-note");
+      show(note); follow(note);
+      await sleep(1100, id);
+      const bulb = $(".r-bulb");
+      show(bulb); follow(bulb);
+      await sleep(800, id);
+
+      // 4. Ask the user to decide; the card replaces the composer.
+      follow(bulb, 655);
+      stage.classList.add("is-deciding");
+      for (const opt of g1Opts) { await sleep(110, id); show(opt); }
+      await sleep(900, id);
+      cursor.style.opacity = "1";
+      pointAt(g1Opts[0], 0.9, 0.5);
+      await sleep(900, id);
+      click();
+      g1Opts[0].classList.remove("hl");
+      g1Opts[0].classList.add("picked");
+      $(".s1").classList.add("ok");
+      $(".s2").classList.remove("dim");
+      await sleep(1000, id);
+
+      // 5. Second question: how far the change reaches.
+      decide.classList.add("q2");
+      for (const opt of g2Opts) { await sleep(110, id); show(opt); }
+      await sleep(900, id);
+      pointAt(g2Opts[2], 0.9, 0.5);
+      await sleep(900, id);
+      click();
+      g2Opts[2].classList.remove("hl");
+      g2Opts[2].classList.add("picked");
+      await sleep(1000, id);
+      cursor.style.opacity = "0";
+      stage.classList.remove("is-deciding");
+      await sleep(300, id);
+      const choice = $(".u-choice");
+      show(choice); follow(choice);
+      await sleep(600, id);
+
+      // 6. Generate both pages; the task bar ticks forward.
+      const ok = $(".r-ok");
+      show(ok); follow(ok);
+      await type(ok, ok.dataset.text, 22, id);
+      setTask(["done", "work", "todo"], "进行中", 1);
+      show(gens[0]); follow(gens[0]);
+      await sleep(1600, id);
+      setGen(gens[0], "done");
+      setTask(["done", "done", "work"], "进行中", 2);
+      show(gens[1]); follow(gens[1]);
+      await sleep(1600, id);
+      setGen(gens[1], "done");
+      setTask(["done", "done", "done"], "已完成", 3);
+      await sleep(500, id);
+
+      // 7. Completion: delivered and pushed to 如流.
+      completionLayout.show();
+      show(card);
+      await sleep(450, id);
+      for (const [i, item] of $$(".dc-item").entries()) { await sleep(180, id); show(item); completionLayout.reveal(i); }
+      await sleep(2300, id);
+      // 8. Open the inspiration artifact, then select its title for local editing.
+      cursor.style.opacity = "1";
+      pointAt($$(".result-preview")[2]);
+      await sleep(850, id);
+      click();
+      await sleep(220, id);
+      completionLayout.open();
+      await sleep(1100, id);
+      pointAt($(".editable-title"));
+      await sleep(850, id);
+      click();
+      completionLayout.selectTitle();
+      await sleep(850, id);
+      cursor.style.opacity = "0";
+      await sleep(5000, id);
+      play();
+    } catch {
+      // A newer run took over.
+    }
+  };
+
+  // Hooks for a future host page: it decides when to play.
+  window.genFlow = { play, rest };
+  reduce.addEventListener("change", () => (reduce.matches ? rest() : play()));
+  let embedded = false;
+  try { embedded = Boolean(window.frameElement); } catch { embedded = true; }
+  if (embedded) rest(); else play();
+})();
+</script>
+</body>
+</html>

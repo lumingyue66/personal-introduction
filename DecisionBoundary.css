@@ -1,0 +1,75 @@
+.boundary-section {
+  background: white;
+  font-family: "PingFang SC", Arial, sans-serif;
+}
+
+.boundary-section .story-title {
+  font-size: 30px;
+  line-height: 46px;
+  letter-spacing: -.84px;
+}
+
+.boundary-section .story-desc {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.boundary-section .boundary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 461px);
+  gap: 28px;
+  margin: 40px 0 0;
+}
+
+.boundary-section .boundary-cards article {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 225px;
+  padding: 29px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(white, white) padding-box,
+    linear-gradient(115deg, #8071d4, #d99da9 52%, #496bce) border-box;
+}
+
+.boundary-section .boundary-cards article::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 11px;
+  right: 16px;
+  width: 104px;
+  height: 67px;
+  border-radius: 500px;
+  background: linear-gradient(106deg, #e3a5d4 10.69%, #f0cfe9 28.88%, #9ad7fc 44.69%, #68b8f2 58.13%, #a39af3 73.95%, #8375e9 89.76%);
+  opacity: .68;
+  filter: blur(30px);
+}
+
+.boundary-cards h3 {
+  margin: 0;
+  line-height: 34px;
+}
+
+.boundary-cards article p {
+  margin: 31px 0 0;
+  line-height: 26px;
+}
+
+.boundary-cards article button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 40px 0 0;
+  width: 70px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid #ffffffed;
+  background: linear-gradient(100deg, #78cefa, #927ff5);
+  box-shadow: 0 3px 10px #737aa81c;
+  font: 600 14px/20px "PingFang SC", Arial, sans-serif;
+}

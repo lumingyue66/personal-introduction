@@ -1,0 +1,238 @@
+.design-story{min-width:1440px;background:#fff;color:#182033}.story-section{width:1440px;margin:auto;position:relative;overflow:hidden}.objective-section{height:939px;padding-top:120px}.story-banner{height:327px;width:1064px;border-radius:20px;background:linear-gradient(115deg,#3138ee,#668af6 45%,#c8b8f4);position:relative;color:white}.story-banner-copy{padding:50px}.story-banner small,.story-eyebrow{color:#6254e8;font:700 12px/20px Inter,Arial;letter-spacing:1.8px}.story-banner small{color:#fff}.story-banner h2{font-size:40px;margin:16px 0}.story-banner p{font-size:16px}.objective-pills{position:absolute;top:72px;left:382px;width:1058px;height:183px;padding:20px;display:flex;gap:20px;border:1px solid #e4dff7;border-radius:24px;background:#f5f3ffe6;color:#283247}.objective-pills article{width:317px;padding:15px 20px}.objective-pills b{font-size:24px}.objective-pills p{margin-top:8px;color:#738097;font-size:14px;line-height:22px}.story-title{margin:0;font-size:40px;line-height:56px;font-weight:600}.objective-section>.story-title{margin:88px 0 0 49px;font-size:30px}.mode-cards,.boundary-cards{display:flex;gap:14px;align-items:center;margin:30px 50px}.mode-cards article,.boundary-cards article{width:412px;height:208px;padding:28px;border:1px solid #e3e8f2;border-radius:20px}.mode-cards small{color:#8a94a7}.mode-cards h3{font-size:24px;margin:14px 0}.mode-cards p,.boundary-cards p{color:#667085;line-height:26px}.mode-cards i{font-size:24px;color:#667085}.agent-card{background:linear-gradient(110deg,#fff,#f4f0ff)}.architecture-section{height:1570px;padding:120px 0;background:linear-gradient(180deg,#f7f9fd,#e9efff)}.architecture-section>.story-title,.architecture-section>.story-desc,.architecture-section>.story-eyebrow,.boundary-section>.story-title,.boundary-section>.story-desc,.boundary-section>.story-eyebrow,.rag-section>.story-title,.rag-section>.story-desc,.rag-section>.story-eyebrow,.skill-section>.story-title,.skill-section>.story-desc,.skill-section>.story-eyebrow,.identity-section>.story-title,.identity-section>.story-desc,.identity-section>.story-eyebrow{margin-left:0}.story-desc{margin-top:12px;color:#667085;font-size:16px;line-height:28px}.architecture-board{margin:70px 214px 0;width:1182px;height:840px;padding:30px;border-radius:29px;background:#ffffff66;box-shadow:0 20px 64px #737aa81c}.layer-labels{position:absolute;margin-left:-170px;width:152px;height:1128px;border-radius:24px;background:#f5f7fc;padding:44px 30px}.layer-labels b{display:block;margin-bottom:48px;color:#485570;font-size:13px}.layer-labels small{display:block;margin-top:4px;color:#7d879b;font-size:11px;font-weight:400}.arch-main{display:grid;gap:20px}.arch-row,.role-grid article,.arch-bottom article{padding:16px;text-align:center;border-radius:16px;background:#fff;box-shadow:0 4px 18px #737aa812}.arch-row small,.arch-bottom small,.role-grid small{display:block;margin-top:4px;color:#667085;font-size:12px}.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.role-grid article{text-align:left;height:104px}.role-grid b,.arch-bottom b{color:#6254e8;font-size:12px}.role-grid strong,.arch-bottom strong{display:block;margin-top:10px}.state-row{font-size:12px;color:#6254e8}.arch-bottom{display:grid;grid-template-columns:1fr 1fr;gap:24px}.arch-bottom article{text-align:left;height:96px}.principle-panel{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin:40px 214px;padding:30px;border-radius:29px;background:#fff}.principle-panel p{color:#667085;font-size:12px;line-height:22px}.boundary-section{height:593px;padding-top:120px}.boundary-cards{margin:58px 0}.boundary-cards article{height:225px}.boundary-cards h3{font-size:24px}.boundary-cards button{margin-top:56px;border:0;border-radius:20px;padding:8px 18px;color:#fff;background:linear-gradient(100deg,#3fb7ff,#5f4aff)}.rag-section{height:868px;padding-top:120px;background:#f7f9fd}.rag-core{width:192px;height:96px;margin:110px auto 0;display:grid;place-items:center;border:3px solid #f9f5ff;border-radius:70px;color:white;background:linear-gradient(115deg,#4a28f6,#b979f5);font-size:28px;font-weight:600;box-shadow:0 26px 45px #7c59ee42}.rag-items{display:flex;justify-content:center;gap:120px;margin-top:80px}.rag-items span{display:grid;place-items:center;gap:16px;width:100px;height:124px;font-size:36px}.rag-items b{font-size:20px;font-weight:400;color:#44444e}.skill-section{height:927px;padding-top:120px}.skill-visual{display:flex;justify-content:center;gap:16px;margin-top:50px;padding:70px 30px;height:505px;border-radius:40px;background:linear-gradient(120deg,#65d8f2,#8064ed,#f0d8fc);transform:rotate(0)}.skill-visual span{width:170px;height:245px;padding:30px 12px;border:5px solid #fff;border-radius:15px;background:#f8fbff;color:#283247;box-shadow:0 12px 24px #373b8650;transform:rotate(var(--r,-3deg));font-size:14px}.skill-visual span:nth-child(even){--r:3deg}.identity-section{height:1296px;padding-top:120px;background:#fff}.identity-section>.story-title,.identity-section>.story-desc{text-align:center}.identity-grid{display:grid;grid-template-columns:780px 470px;gap:28px;margin:80px 81px 0}.identity-demo{height:466px;padding:60px 40px;border:3px solid #b4a5ff;border-radius:26px;text-align:center;font-size:20px;font-weight:600;background:linear-gradient(130deg,#fff,#edf2ff)}.mini-composer{margin-top:120px;padding:30px;text-align:left;border-radius:20px;background:#f4efff;color:#9492a3;font-size:14px}.identity-copy{padding:40px 10px}.identity-copy h3{font-size:24px}.identity-copy p{color:#747589;font-size:14px;line-height:24px}.identity-copy b{display:block;margin-top:20px}.state-nav{width:846px;margin:80px auto;padding:22px 30px;border:1px solid #e2e8ee;border-radius:43px;text-align:center;color:#4b4c54}
+
+/* ── Scroll micro-motion ──────────────────────────────────────────────
+   Toggled by ScrollMotion.js in both directions. Only `opacity` and
+   `transform` are animated here (no newer individual transform properties),
+   and `transform` is applied to `.sm-rise` only, so elements with their own
+   rotation (skill cards) keep their transform and just fade. */
+:root {
+  /* One long, soft deceleration shared by every reveal and hover on the page. */
+  --sm-ease: cubic-bezier(.16, 1, .3, 1);
+}
+.sm-reveal {
+  opacity: 0;
+  transition: opacity 1s var(--sm-ease) var(--sm-delay, 0s), filter 1s var(--sm-ease) var(--sm-delay, 0s);
+}
+.sm-reveal.sm-rise {
+  transform: translate3d(0, 36px, 0);
+  transition:
+    opacity 1s var(--sm-ease) var(--sm-delay, 0s),
+    transform 1.2s var(--sm-ease) var(--sm-delay, 0s),
+    filter 1s var(--sm-ease) var(--sm-delay, 0s);
+}
+/* Text and small cards come into focus as they land; large boards skip blur for performance. */
+.sm-reveal.sm-blur { filter: blur(6px); }
+/* `none` rather than blur(0): a lingering filter would turn the element into a backdrop root
+   and flatten the frosted panels inside it. */
+.sm-reveal.sm-in {
+  opacity: 1;
+  filter: none;
+}
+/* `--sm-lift` lets hover states nudge a revealed element without fighting the reveal transform. */
+.sm-reveal.sm-rise.sm-in {
+  transform: translate3d(0, var(--sm-lift, 0px), 0);
+}
+/* Once landed, drop the stagger delay so hover responds immediately. */
+.sm-reveal.sm-done {
+  transition:
+    opacity .5s var(--sm-ease),
+    transform .6s var(--sm-ease),
+    filter .5s var(--sm-ease),
+    box-shadow .6s var(--sm-ease),
+    border-color .6s var(--sm-ease);
+}
+
+/* Decor layers drift a few pixels against the scroll for depth. The skill backdrop stays put:
+   it is heavily blurred, and a fractional translate makes Chrome raster it in offset tiles,
+   leaving a full-height hairline seam that shows when a card hover repaints the stage. */
+#rag-design .rag-branches {
+  transform: translate3d(0, var(--sm-shift, 0px), 0);
+}
+
+/* Card hover: a short lift and a softer, deeper shadow (transitions come from `.sm-done`). */
+.objective-section .mode-cards article:hover {
+  --sm-lift: -6px;
+  border-color: #d9d3f6;
+  box-shadow: 0 22px 44px rgb(76 64 180 / 9%);
+}
+.boundary-section .boundary-cards article:hover {
+  --sm-lift: -6px;
+  box-shadow: 0 22px 44px rgb(76 64 180 / 10%);
+}
+/* The glow behind each boundary card breathes up on hover. */
+.boundary-section .boundary-cards article::before {
+  transition: opacity .8s var(--sm-ease), transform .8s var(--sm-ease);
+}
+.boundary-section .boundary-cards article:hover::before {
+  opacity: .95;
+  transform: scale(1.25);
+}
+.boundary-cards article button {
+  cursor: pointer;
+  transition: transform .5s var(--sm-ease), box-shadow .5s var(--sm-ease);
+}
+.boundary-cards article button img {
+  transition: transform .5s var(--sm-ease);
+}
+.boundary-cards article button:hover {
+  box-shadow: 0 8px 18px rgb(120 110 230 / 28%);
+}
+.boundary-cards article button:hover img {
+  transform: translateX(3px);
+}
+
+/* Role cards in the architecture board: a gentle lift, the portrait rises a little further. */
+.agent-roles article,
+.agent-support article {
+  transition: transform .6s var(--sm-ease), box-shadow .6s var(--sm-ease);
+}
+.agent-roles article img {
+  transition: transform .7s var(--sm-ease);
+}
+.agent-roles article:hover,
+.agent-support article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgb(98 84 232 / 10%);
+}
+.agent-roles article:hover img {
+  transform: translateY(-4px);
+}
+
+/* ── RAG diagram ──────────────────────────────────────────────────────
+   On entry (`.rag-in`, set by ScrollMotion.js): the hub springs in, the dotted branches draw
+   outward from it, then the five sources land one by one. Afterwards light pulses keep
+   running from each source up to the hub, and the hub ripples and shimmers. */
+.rag-canvas .rag-hub {
+  opacity: 0;
+  transform: scale(.82);
+  background:
+    linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 38%) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat,
+    linear-gradient(115deg, #4a28f6 6%, #6134f5 58%, #b979f5);
+  transition:
+    opacity .7s var(--sm-ease),
+    transform .9s cubic-bezier(.34, 1.56, .64, 1),
+    box-shadow .6s var(--sm-ease);
+}
+.rag-canvas.rag-in .rag-hub {
+  opacity: 1;
+  transform: scale(1);
+  animation: rag-sheen 5.5s var(--sm-ease) 1.8s infinite;
+}
+@keyframes rag-sheen {
+  0% { background-position: 160% 0, 0 0; }
+  45%, 100% { background-position: -60% 0, 0 0; }
+}
+/* Rings ripple outward instead of sitting still. */
+.rag-canvas.rag-in .rag-hub::before,
+.rag-canvas.rag-in .rag-hub::after {
+  animation: rag-ripple 3.6s cubic-bezier(.2, .7, .3, 1) 1.2s infinite;
+}
+.rag-canvas.rag-in .rag-hub::after { animation-delay: 3s; }
+@keyframes rag-ripple {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.35, 1.6); opacity: 0; }
+}
+/* Any source under the pointer makes the hub answer with a deeper glow. */
+.rag-canvas.rag-in:has(.rag-sources > li:is(:hover, :focus-visible)) .rag-hub {
+  transform: scale(1.05);
+  box-shadow: inset 0 3px 10px #ffffff61, 0 30px 60px #7c59ee66;
+}
+
+.rag-draw path {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.1s cubic-bezier(.65, 0, .35, 1) .35s;
+}
+.rag-draw path:nth-child(3) { transition-duration: .7s; }
+.rag-in .rag-draw path { stroke-dashoffset: 0; }
+
+.rag-canvas .rag-sources > li {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  filter: blur(6px);
+  transition:
+    opacity .9s var(--sm-ease) var(--rag-delay, 0s),
+    transform 1s var(--sm-ease) var(--rag-delay, 0s),
+    filter .9s var(--sm-ease) var(--rag-delay, 0s),
+    color .35s ease;
+}
+.rag-canvas.rag-in .rag-sources > li {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.rag-sources > li:nth-child(1), .rag-sources > li:nth-child(5) { --rag-delay: 1.15s; }
+.rag-sources > li:nth-child(2), .rag-sources > li:nth-child(4) { --rag-delay: 1s; }
+.rag-sources > li:nth-child(3) { --rag-delay: .85s; }
+
+/* Pulses: a short bright dash slides along each branch, source → hub, on staggered timings. */
+.rag-flow path {
+  stroke: #7b5cf5;
+  stroke-dasharray: 7 93;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity .6s var(--sm-ease), stroke-width .4s var(--sm-ease);
+}
+.rag-in .rag-flow path {
+  opacity: .55;
+  animation: rag-pulse 3.2s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.rag-in .rag-flow path:nth-child(1) { animation-delay: 1.8s; }
+.rag-in .rag-flow path:nth-child(2) { animation-delay: 2.6s; animation-duration: 2.8s; }
+.rag-in .rag-flow path:nth-child(3) { animation-delay: 2.2s; animation-duration: 2.4s; }
+.rag-in .rag-flow path:nth-child(4) { animation-delay: 3s; animation-duration: 2.9s; }
+.rag-in .rag-flow path:nth-child(5) { animation-delay: 2s; animation-duration: 3.4s; }
+@keyframes rag-pulse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 100; }
+}
+/* Hovering a source focuses its branch: its pulse brightens and speeds up, the others dim. */
+.rag-canvas.rag-in:has(.rag-sources > li:is(:hover, :focus-visible)) .rag-flow path { opacity: .15; }
+.rag-canvas.rag-in:has(.rag-sources > li:nth-child(1):is(:hover, :focus-visible)) .rag-flow path:nth-child(1),
+.rag-canvas.rag-in:has(.rag-sources > li:nth-child(2):is(:hover, :focus-visible)) .rag-flow path:nth-child(2),
+.rag-canvas.rag-in:has(.rag-sources > li:nth-child(3):is(:hover, :focus-visible)) .rag-flow path:nth-child(3),
+.rag-canvas.rag-in:has(.rag-sources > li:nth-child(4):is(:hover, :focus-visible)) .rag-flow path:nth-child(4),
+.rag-canvas.rag-in:has(.rag-sources > li:nth-child(5):is(:hover, :focus-visible)) .rag-flow path:nth-child(5) {
+  opacity: 1;
+  stroke-width: 2.6;
+  animation-duration: 1.4s;
+}
+
+
+/* Skill cards: slower, springier straighten with a lift. */
+.library-stage .library-card {
+  transition: transform .7s var(--sm-ease), border-color .5s ease, box-shadow .7s var(--sm-ease), opacity 1s var(--sm-ease) var(--sm-delay, 0s), filter 1s var(--sm-ease) var(--sm-delay, 0s);
+}
+.skill-section .library-stage .library-card:hover {
+  transform: translateY(-10px) rotate(0deg);
+  box-shadow: 0 28px 48px #46527933, inset 0 0 16px #ffffff8c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-reveal,
+  .sm-reveal.sm-rise {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  #rag-design .rag-branches {
+    transform: none !important;
+  }
+  .rag-canvas .rag-hub,
+  .rag-canvas .rag-sources > li { opacity: 1; transform: none; filter: none; transition: none; animation: none; }
+  .rag-hub::before,
+  .rag-hub::after,
+  .rag-canvas.rag-in .rag-hub::before,
+  .rag-canvas.rag-in .rag-hub::after { animation: none; }
+  .rag-draw path { stroke-dashoffset: 0; transition: none; }
+  .rag-flow path { display: none; }
+  .boundary-section .boundary-cards article::before,
+  .boundary-cards article button,
+  .boundary-cards article button img,
+  .agent-roles article,
+  .agent-roles article img,
+  .agent-support article,
+  .rag-sources img,
+  .library-stage .library-card { transition: none; }
+}

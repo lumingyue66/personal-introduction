@@ -1,0 +1,289 @@
+/* Scroll-driven browsing: the scroller is tall (height set in StateTabs.js) and the showcase
+   sticks to the top while the page scrolls through it, one stretch of scroll per state.
+   The section heading scrolls past normally above it, so the pinned part only needs room for
+   the 1440 × 762 stage plus the tab bar and keeps its full 1440px width on common screens. */
+.state-intro {
+  min-width: 1440px;
+  padding: 123px 0 28px;
+  background: #fff;
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+.state-scroller {
+  position: relative;
+  min-width: 1440px;
+  background: #fff;
+}
+.state-scroller > .state-showcase {
+  position: sticky;
+  top: 0;
+}
+
+.state-showcase {
+  position: relative;
+  width: 100%;
+  min-width: 1440px;
+  height: 920px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  color: #161a28;
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+.state-showcase-heading {
+  width: 1440px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.state-showcase-heading p {
+  margin: 0 0 22px;
+  color: #6254e8;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 2px;
+}
+
+.state-showcase-heading h2 {
+  margin: 0;
+  color: #151a2b;
+  font-size: 39px;
+  font-weight: 500;
+  line-height: 50px;
+  letter-spacing: -2px;
+}
+
+.state-showcase-heading span {
+  display: block;
+  margin-top: 27px;
+  color: #747887;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.state-viewport {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  width: 100%;
+  height: 762px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.state-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.state-track {
+  position: relative;
+  left: calc(50% - 720px);
+  display: flex;
+  width: max-content;
+  height: 762px;
+  transition: transform 560ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+  user-select: none;
+}
+
+.state-panel {
+  user-select: none;
+  transition: transform 560ms cubic-bezier(.22, 1, .36, 1), opacity 560ms ease, box-shadow 560ms ease, border-radius 560ms ease;
+}
+
+/* Neighbouring states stay hidden at rest; they only show while sliding in or out. */
+.state-panel:not(.is-active) {
+  border-radius: 36px;
+  opacity: 0;
+  box-shadow: 0 18px 50px rgb(64 72 120 / 14%);
+}
+
+.state-panel:not(.is-active) iframe {
+  pointer-events: none;
+}
+
+.state-panel.is-before {
+  transform: perspective(1800px) rotateY(16deg) scale(.86);
+  transform-origin: right center;
+}
+
+.state-panel.is-after {
+  transform: perspective(1800px) rotateY(-16deg) scale(.86);
+  transform-origin: left center;
+}
+
+.state-panel {
+  position: relative;
+  flex: 0 0 1440px;
+  width: 1440px;
+  height: 762px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.state-panel iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1449px;
+  height: 762px;
+  border: 0;
+  background: #fff;
+  transform-origin: top left;
+}
+
+.state-panel iframe[src="./知识库检索与来源核验.html"] { width: 100%; }
+
+.state-panel-task iframe,
+.state-panel-clarify iframe,
+.state-panel-delivery iframe,
+.state-panel-boundary iframe,
+.state-panel-failure iframe,
+.state-panel-companion iframe {
+  width: 2000px;
+  height: 1052px;
+  transform: scale(.72);
+  transform-origin: top left;
+}
+
+.identity-states {
+  position: absolute;
+  top: 796px;
+  left: calc(50% - 423px);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 846px;
+  height: 68px;
+  padding: 7px;
+  border-radius: 43px;
+  background: #fafbfd;
+  box-shadow: 0 4px 16px rgb(32 45 81 / 3%);
+  color: #5c606c;
+  font-size: 14px;
+}
+
+.identity-states button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 40px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+  transition: color .4s ease;
+}
+
+.identity-states button:not(:disabled) {
+  cursor: pointer;
+}
+
+.identity-states button:not(.is-selected):hover {
+  color: #2b2d3a;
+}
+
+.identity-states button.is-selected,
+.identity-states button[aria-selected="true"] {
+  color: #171923;
+  font-weight: 600;
+}
+
+/* The white pill is one element that glides between tabs (position set in StateTabs.js). */
+.tab-indicator {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  height: 54px;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgb(42 45 80 / 9%);
+  transition: transform .55s cubic-bezier(.16, 1, .3, 1), width .55s cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Hairline progress along the bar's bottom edge, driven by scroll (`--p`). */
+.tab-progress {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: -14px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ececf3;
+  overflow: hidden;
+}
+.tab-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6d5df6, #9fb6ff);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+/* Scroll hint under the bar: a tiny mouse whose wheel rolls, plus "n / 8". */
+.state-hint {
+  position: absolute;
+  top: 886px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #9a9cab;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity .4s ease;
+}
+.state-hint-mouse {
+  position: relative;
+  width: 14px;
+  height: 20px;
+  border: 1.5px solid #b9bacb;
+  border-radius: 8px;
+}
+.state-hint-mouse i {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 2px;
+  height: 4px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #8f80f5;
+  animation: hint-wheel 1.6s ease-in-out infinite;
+}
+@keyframes hint-wheel {
+  0% { opacity: 0; transform: translateY(-2px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(6px); }
+}
+.state-hint-count { color: #6d5df6; font-weight: 600; font-variant-numeric: tabular-nums; }
+.is-last-step .state-hint-text,
+.is-last-step .state-hint-mouse { display: none; }
+
+.identity-states button:disabled {
+  color: #b8bbc4;
+  cursor: not-allowed;
+}
+
+.identity-states button:focus-visible {
+  outline: 2px solid #6d5df6;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state-track,
+  .state-panel,
+  .tab-indicator {
+    transition: none;
+  }
+  .state-hint-mouse i { animation: none; }
+}

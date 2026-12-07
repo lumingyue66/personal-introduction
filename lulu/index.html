@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lulu Design AGENT</title>
+    <script>
+      // Always open on the hero instead of a browser-restored scroll position.
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    </script>
+    <link rel="stylesheet" href="./ContextProblem.css">
+    <link rel="stylesheet" href="./DesignStory.css">
+    <link rel="stylesheet" href="./ProjectObjectives.css">
+    <link rel="stylesheet" href="./AgentArchitecture.css">
+    <link rel="stylesheet" href="./DecisionBoundary.css">
+    <link rel="stylesheet" href="./RagDesign.css">
+    <link rel="stylesheet" href="./SkillShowcase.css">
+    <link rel="stylesheet" href="./IdentityShowcase.css">
+    <link rel="stylesheet" href="./ImBridge.css">
+    <style>
+      :root {
+        color: #151d30;
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        background: #f0f1fb;
+      }
+
+      * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+      *::-webkit-scrollbar { display: none; }
+      html, body { margin: 0; min-width: 320px; min-height: 100%; }
+      body { overflow-x: auto; }
+
+      .hero {
+        position: relative;
+        width: 100%;
+        min-width: 1440px;
+        min-height: 860px;
+        /* Room below the hero before the next section. */
+        padding-bottom: 40px;
+        overflow: hidden;
+        isolation: isolate;
+        background: linear-gradient(180deg, #fbfbfe 0%, #f5f6fd 55%, #eef0fb 100%);
+      }
+
+      /* The light field dissolves into the white of the next section instead of ending on a hard edge.
+         Painted after the aura (same layer, later in order), beneath all content. */
+      .hero::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        height: 420px;
+        background: linear-gradient(180deg, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 70%) 55%, #fff 100%);
+        pointer-events: none;
+      }
+
+      /* Ambient light: gradient blobs drift, turn and stretch on offset cycles behind the content.
+         Drawn with radial gradients rather than `filter: blur` so the large moving layers stay
+         cheap and never show raster tile seams. */
+      .hero-aura {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .hero-aura i {
+        position: absolute;
+        border-radius: 50%;
+        will-change: transform;
+      }
+
+      .hero-aura .orb-violet {
+        top: 18%;
+        right: -12%;
+        width: 1200px;
+        height: 1000px;
+        background: radial-gradient(closest-side, rgb(146 128 255 / 72%), rgb(146 128 255 / 0%));
+        animation: aura-a 22s ease-in-out infinite alternate;
+      }
+
+      .hero-aura .orb-sky {
+        top: 40%;
+        left: 24%;
+        width: 980px;
+        height: 820px;
+        background: radial-gradient(closest-side, rgb(112 192 255 / 62%), rgb(112 192 255 / 0%));
+        animation: aura-b 26s ease-in-out infinite alternate;
+      }
+
+      .hero-aura .orb-rose {
+        top: 42%;
+        left: -16%;
+        width: 960px;
+        height: 860px;
+        background: radial-gradient(closest-side, rgb(238 168 226 / 62%), rgb(238 168 226 / 0%));
+        animation: aura-c 30s ease-in-out infinite alternate;
+      }
+
+      .hero-aura .orb-mint {
+        top: -10%;
+        left: 40%;
+        width: 900px;
+        height: 620px;
+        background: radial-gradient(closest-side, rgb(140 226 228 / 42%), rgb(140 226 228 / 0%));
+        animation: aura-e 28s ease-in-out infinite alternate;
+      }
+
+      .hero-aura .orb-mist {
+        top: -24%;
+        left: 6%;
+        width: 1100px;
+        height: 640px;
+        background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0%));
+        opacity: .9;
+        animation: aura-d 20s ease-in-out infinite alternate;
+      }
+
+      /* Pointer glow: eased toward the cursor by ScrollMotion.js, fades in while hovering the hero. */
+      .hero-aura .hero-cursor {
+        top: 0;
+        left: 0;
+        width: 640px;
+        height: 640px;
+        margin: -320px 0 0 -320px;
+        background: radial-gradient(closest-side, rgb(118 96 255 / 34%), rgb(110 170 255 / 14%) 55%, rgb(110 170 255 / 0%));
+        opacity: 0;
+        transform: translate3d(var(--hx, 50vw), var(--hy, 50vh), 0);
+        transition: opacity .9s cubic-bezier(.16,1,.3,1);
+      }
+      .hero.is-pointing .hero-cursor { opacity: 1; }
+
+      /* Fine grain keeps the large gradients from banding and adds a print-like finish. */
+      .hero-aura::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: .05;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .4 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      @keyframes aura-a {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+        50% { transform: translate(-180px, -60px) rotate(16deg) scale(1.14, .9); }
+        100% { transform: translate(-80px, -140px) rotate(-10deg) scale(.92, 1.1); }
+      }
+
+      @keyframes aura-b {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+        50% { transform: translate(160px, -120px) rotate(-20deg) scale(.88, 1.14); }
+        100% { transform: translate(-60px, -40px) rotate(12deg) scale(1.12, .92); }
+      }
+
+      @keyframes aura-c {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1.05, .95); }
+        50% { transform: translate(200px, -60px) rotate(18deg) scale(.9, 1.12); }
+        100% { transform: translate(120px, -160px) rotate(-12deg) scale(1.1, .9); }
+      }
+
+      @keyframes aura-d {
+        from { transform: translate(-80px, 0) scale(1); }
+        to { transform: translate(140px, 40px) scale(1.08, .94); }
+      }
+
+      @keyframes aura-e {
+        0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+        50% { transform: translate(-160px, 80px) rotate(-14deg) scale(1.16, .88); }
+        100% { transform: translate(120px, 40px) rotate(10deg) scale(.9, 1.1); }
+      }
+
+      .content {
+        position: relative;
+        width: 1440px;
+        height: 1000px;
+        margin: 0 auto;
+      }
+
+      .machine {
+        position: absolute;
+        z-index: 1;
+        container-type: inline-size;
+        left: 84px;
+        top: 176px;
+        width: 1272px;
+        aspect-ratio: 1358 / 892;
+        text-align: left;
+      }
+
+      .monitor {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 87.35%;
+        overflow: hidden;
+        padding: .6%;
+        border: 2px solid #646667;
+        border-radius: 20px;
+        background: #101114;
+        box-shadow: 0 2px 8px rgb(52 48 62 / 18%);
+      }
+
+      /* Hero screen: copy on the left, role illustration on the right, composer across the bottom. */
+      .hero-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+        background:
+          radial-gradient(58% 72% at 82% 30%, rgb(214 205 255 / 55%), rgb(214 205 255 / 0%) 70%),
+          radial-gradient(48% 60% at 4% 0%, rgb(255 214 234 / 48%), rgb(255 214 234 / 0%) 72%),
+          radial-gradient(52% 64% at 46% 96%, rgb(203 238 255 / 55%), rgb(203 238 255 / 0%) 72%),
+          #fff;
+      }
+
+      .hero-copy {
+        position: absolute;
+        left: 7.6%;
+        top: 15%;
+        width: 43%;
+      }
+
+      .hero-copy h1 {
+        margin: 0;
+        font-size: 50px;
+        font-weight: 600;
+        line-height: 1.28;
+        letter-spacing: -.02em;
+      }
+
+      .hero-copy h1 .title-line { display: block; white-space: nowrap; }
+
+      .hero-copy h1 .accent {
+        display: block;
+        background: linear-gradient(95deg, #3957ef, #8d5aee);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+      }
+
+      .hero-copy .summary {
+        width: 88%;
+        margin: 26px 0 0;
+        color: #5f6475;
+        font-size: 17px;
+        line-height: 1.85;
+      }
+
+      .action {
+        margin-top: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 46px;
+        padding: 0 26px;
+        border-radius: 10px;
+        color: #fff;
+        background: linear-gradient(135deg, #6a5bf0, #8a6bf5 60%, #5aa8f6);
+        box-shadow: 0 10px 24px rgb(100 82 229 / 26%);
+        font-size: 16px;
+        text-decoration: none;
+        transition: translate .5s cubic-bezier(.16,1,.3,1), box-shadow .5s ease;
+      }
+
+      .action:hover {
+        translate: 0 -2px;
+        box-shadow: 0 14px 30px rgb(100 82 229 / 32%);
+      }
+
+      /* Five role illustrations from the architecture module, arranged as one team group. */
+      .hero-team {
+        position: absolute;
+        right: 2.2%;
+        top: 11%;
+        width: 47%;
+        height: 47%;
+      }
+
+      .hero-team img {
+        position: absolute;
+        bottom: 0;
+        filter: drop-shadow(0 10px 18px rgb(86 78 150 / 12%));
+        /* The source art carries a baked-in light floor strip; fade it into the screen instead. */
+        -webkit-mask-image: linear-gradient(180deg, #000 58%, rgb(0 0 0 / 72%) 78%, rgb(0 0 0 / 26%) 92%, rgb(0 0 0 / 0) 100%);
+        mask-image: linear-gradient(180deg, #000 58%, rgb(0 0 0 / 72%) 78%, rgb(0 0 0 / 26%) 92%, rgb(0 0 0 / 0) 100%);
+      }
+
+      /* One shared baseline so the soft floors merge into a single line. */
+      .hero-team .t1 { left: -7%; bottom: 0; width: 29%; z-index: 2; }
+      .hero-team .t2 { left: 11%; bottom: 0; width: 28%; z-index: 1; }
+      .hero-team .t3 { left: 30%; bottom: 0; width: 32%; z-index: 3; }
+      .hero-team .t4 { left: 55%; bottom: 0; width: 28%; z-index: 2; }
+      .hero-team .t5 { left: 75%; bottom: 0; width: 27%; z-index: 1; }
+
+      /* Composer: identical gradient, animated border and glow as the workspace input. */
+      .glow,
+      .composer {
+        position: absolute;
+        left: 26%;
+        width: 51%;
+        height: 16%;
+        border-radius: 26px;
+      }
+
+      .glow {
+        top: 66%;
+        z-index: 0;
+        overflow: hidden;
+        background: linear-gradient(110deg, #ffd6ea, #d2f0ff 35%, #d6ccff 60%, #ffd6ea 85%, #d2f0ff);
+        background-size: 220% 100%;
+        filter: blur(22px) saturate(1.05);
+        transform: scale(1.03, 1.14);
+        opacity: .7;
+        animation: glow-breathe 7s ease-in-out infinite, glow-pan 16s ease-in-out infinite alternate, glow-hue 22s ease-in-out infinite;
+      }
+      .glow::before,
+      .glow::after { content: ""; position: absolute; top: -35%; width: 42%; height: 170%; border-radius: 50%; pointer-events: none; }
+      .glow::before { left: -8%; background: radial-gradient(closest-side, #ffc2df, #ffc2df00); animation: glow-drift-a 11s ease-in-out infinite alternate; }
+      .glow::after { right: -8%; background: radial-gradient(closest-side, #bfe7ff, #c6b8ff99 55%, #c6b8ff00); animation: glow-drift-b 13s ease-in-out infinite alternate; }
+
+      .composer {
+        top: 66%;
+        z-index: 1;
+        isolation: isolate;
+        overflow: hidden;
+        border: 2px solid transparent;
+        background: linear-gradient(180deg, #ffffffd9, #ffffffad), linear-gradient(110deg, #fde9f3, #e8f6ff 52%, #efeaff);
+        -webkit-backdrop-filter: blur(26px) saturate(1.6);
+        backdrop-filter: blur(26px) saturate(1.6);
+        box-shadow: inset 0 1.5px 0 #fff, inset 0 14px 28px #ffffffb3, 0 8px 22px #7d74c414;
+      }
+      .composer::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -2px;
+        border-radius: inherit;
+        padding: 2px;
+        background: linear-gradient(110deg, #f6bed6, #c6efff 16%, #a9a0ff 33%, #f8c4df 50%, #c6efff 66%, #a9a0ff 82%, #f6bed6);
+        background-size: 300% 100%;
+        animation: border-shimmer 6s linear infinite;
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+      .composer textarea {
+        position: absolute;
+        left: 3.4%;
+        top: 17%;
+        width: 93%;
+        height: 42%;
+        resize: none;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: #181818;
+        font: 16px/1.5 "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      }
+      .composer textarea::placeholder { color: #9492a3; opacity: 1; }
+      .composer textarea:focus-visible { outline: 2px solid #9588df; outline-offset: 4px; }
+      .composer .tools { position: absolute; left: 2.6%; bottom: 13%; display: flex; align-items: center; gap: 20px; }
+      .composer .tools button { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; color: #3d3d46; font-size: 15px; }
+      .composer .tools img { width: 19px; height: 19px; display: block; }
+      .composer .tools .arrow { width: 12px; height: 12px; }
+      .composer .send { position: absolute; right: 2.4%; bottom: 12%; width: 34px; height: 34px; border: 0; padding: 0; background: none; }
+      .composer .send img { display: block; width: 100%; height: 100%; }
+      .typing-caret {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        top: 17%;
+        width: 2px;
+        height: 19px;
+        margin-top: 2px;
+        border-radius: 1px;
+        background: #8f8aa8;
+        pointer-events: none;
+        animation: caret-blink 1s steps(1) infinite;
+      }
+      .typing-caret[hidden] { display: none; }
+
+      /* Badge lands on the stand's bottom edge — same capsule treatment as the tags. */
+      .badge {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 968px;
+        transform: translateX(-50%);
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 26px;
+        border: 2px solid rgb(255 255 255 / 67%);
+        border-radius: 999px;
+        color: #fff;
+        background: linear-gradient(55deg, #79d0ed, #8b68f3);
+        box-shadow: 0 0 4px #abadce;
+        font-size: 17px;
+        font-weight: 300;
+        letter-spacing: 0.06em;
+      }
+
+      /* Neck: dark where it meets the bezel, brightening to brushed aluminium. */
+      .stand {
+        position: absolute;
+        top: 87%;
+        bottom: 0;
+        left: 37%;
+        width: 26%;
+        clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+        background: linear-gradient(#3e3f45, #7d7e84 26%, #c9cad0 62%, #e2e3e8 100%);
+      }
+
+      /* Soft contact shadow under the stand. */
+      .machine::before {
+        content: "";
+        position: absolute;
+        top: 99%;
+        left: 32%;
+        width: 36%;
+        height: 4%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse, rgb(60 64 96 / 16%), transparent 70%);
+        filter: blur(8px);
+        pointer-events: none;
+      }
+
+      /* Composition: capsules rest flush on the screen's inner bottom border, badge on the stand. */
+      .tag {
+        position: absolute;
+        z-index: 5;
+        display: grid;
+        height: 40px;
+        place-items: center;
+        padding: 0 18px;
+        border: 2px solid rgb(255 255 255 / 67%);
+        border-radius: 999px;
+        color: #fff;
+        background: linear-gradient(55deg, #79d0ed, #8b68f3);
+        box-shadow: 0 0 4px #abadce;
+        font-size: 16px;
+        font-weight: 300;
+        white-space: nowrap;
+        --tilt: 0deg;
+        transform: rotate(var(--tilt));
+        animation: capsule-drop 1.4s both;
+        pointer-events: none;
+      }
+
+      .prd { left: 26.4%; bottom: 0; width: 226px; animation-delay: .1s; }
+      .picture { left: 45.2%; bottom: 0; width: 150px; --tilt: -38deg; transform-origin: 0 100%; animation-delay: .3s; }
+      .cr { left: 53.4%; bottom: 0; width: 74px; animation-delay: .5s; }
+
+      @keyframes capsule-drop {
+        0% { opacity: 0; transform: translateY(-320px) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.45,0,.85,.5); }
+        10% { opacity: 1; }
+        46% { transform: translateY(0) scaleY(.9) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.2,.9,.35,1); }
+        56% { transform: translateY(-30px) scaleY(1.1) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.5,0,.75,0); }
+        68% { transform: translateY(0) scaleY(.94) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.2,.9,.35,1); }
+        78% { transform: translateY(-12px) scaleY(1.03) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.5,0,.75,0); }
+        88% { transform: translateY(0) scaleY(.98) rotate(var(--tilt)); animation-timing-function: cubic-bezier(.2,.9,.35,1); }
+        95% { transform: translateY(-4px) rotate(var(--tilt)); }
+        100% { opacity: 1; transform: translateY(0) rotate(var(--tilt)); }
+      }
+      .badge, .title-line, .summary, .hero-team { animation: title-enter 1.1s cubic-bezier(.16,1,.3,1) both; }
+      .badge { animation: badge-drop 1.5s .35s both; }
+      .title-line { display: block; animation-delay: .18s; }
+      .title-line.accent { animation-delay: .3s; }
+      .summary { animation-delay: .42s; }
+      .hero-team { animation-delay: .5s; }
+
+      /* Badge falls, rebounds with a squash, then breathes in place. */
+      @keyframes badge-drop {
+        0% { opacity: 0; translate: 0 -260px; scale: 1 .95; animation-timing-function: cubic-bezier(.45,0,.85,.5); }
+        12% { opacity: 1; }
+        50% { translate: 0 0; scale: 1 .9; animation-timing-function: cubic-bezier(.2,.9,.35,1); }
+        60% { translate: 0 -24px; scale: 1 1.08; animation-timing-function: cubic-bezier(.5,0,.75,0); }
+        71% { translate: 0 0; scale: 1 .95; animation-timing-function: cubic-bezier(.2,.9,.35,1); }
+        81% { translate: 0 -9px; scale: 1 1.02; animation-timing-function: cubic-bezier(.5,0,.75,0); }
+        90% { translate: 0 0; scale: 1; }
+        100% { opacity: 1; translate: 0 0; scale: 1; }
+      }
+      @keyframes badge-float {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 -6px; }
+      }
+
+      /* Capsules hover in place after landing; float uses `translate` so it never fights the drop. */
+      .tag {
+        animation: capsule-drop 1.4s both, capsule-float 6s ease-in-out 1.6s infinite;
+      }
+      .prd { animation-delay: .1s, 1.7s; }
+      .picture { animation-delay: .3s, 2.4s; }
+      .cr { animation-delay: .5s, 2s; }
+      @keyframes capsule-float {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 -5px; }
+      }
+
+      @keyframes title-enter {
+        from { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+        to { opacity: 1; transform: translateY(0); filter: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tag, .badge, .title-line, .summary, .hero-team { animation: none; }
+        .glow, .glow::before, .glow::after, .composer::before { animation: none; }
+        .typing-caret { display: none; }
+        .action { transition: none; }
+        .hero-aura i { animation: none; }
+        .hero-aura .hero-cursor { display: none; }
+      }
+
+      /* Held off-screen until the hero re-enters, so the drop replays from the top. */
+      .hero.is-replaying .tag { animation: none; opacity: 0; }
+
+    </style>
+  </head>
+  <body>
+    <main class="hero">
+      <div class="hero-aura" aria-hidden="true"><i class="orb-mist"></i><i class="orb-mint"></i><i class="orb-rose"></i><i class="orb-sky"></i><i class="orb-violet"></i><i class="hero-cursor"></i></div>
+      <div class="content">
+        <section class="machine" aria-label="Lulu 设计工作台样机">
+          <div class="monitor">
+            <div class="hero-screen">
+              <div class="hero-copy">
+                <h1><span class="title-line">跨越 AI 生成与交付的</span><span class="title-line accent">最后 1 公里</span></h1>
+                <p class="summary">解决真实业务场景中降本增效的痛点。让 Agent 承接 PRD 到设计的复杂工作，真正解放生产力。</p>
+                <a class="action" href="#context-problem">查看方案思路</a>
+              </div>
+              <div class="hero-team" aria-hidden="true">
+                <img class="t1" src="./assets/Group 6.svg" alt="">
+                <img class="t2" src="./assets/Group 9.svg" alt="">
+                <img class="t3" src="./assets/Group 7.svg" alt="">
+                <img class="t4" src="./assets/Group 10.svg" alt="">
+                <img class="t5" src="./assets/Group 8.svg" alt="">
+              </div>
+              <div class="glow" aria-hidden="true"></div>
+              <section class="composer" aria-label="设计需求输入">
+                <textarea aria-label="设计需求" placeholder="上传 PRD 或直接输入你的想法，Lulu 帮你生成设计稿"></textarea>
+                <span class="typing-caret" aria-hidden="true" hidden></span>
+                <div class="tools">
+                  <button aria-label="添加附件"><img src="assets/lulu-workspace-icons/添加附件(1).svg" alt=""></button>
+                  <button><img src="assets/lulu-workspace-icons/界面设计.svg" style="filter:brightness(.3)" alt="">设计平台<img class="arrow" src="assets/lulu-workspace-icons/生图下拉箭头.svg" alt=""></button>
+                </div>
+                <button class="send" aria-label="发送" disabled><img src="assets/lulu-workspace-icons/发送 · 未输入(2).svg" alt=""></button>
+              </section>
+              <span class="tag prd" aria-hidden="true">PRD To Design</span>
+              <span class="tag picture" aria-hidden="true">PICTURE</span>
+              <span class="tag cr" aria-hidden="true">CR</span>
+            </div>
+          </div>
+          <div class="stand" aria-hidden="true"></div>
+        </section>
+        <p class="badge">Lulu Design AGENT</p>
+      </div>
+    </main>
+    <section class="context-section" id="context-problem" aria-labelledby="context-title">
+      <div class="context-content">
+        <header class="context-heading">
+          <p class="context-eyebrow">01 / CONTEXT &amp; PROBLEM</p>
+          <h2 id="context-title">从需求到设计，<br>成本藏在每一次信息流转里。</h2>
+          <p class="context-intro">在多人协作、规范约束较多的业务场景中，设计工作除了界面产出，还包含需求对齐、状态补全和变更同步。以下是本方案优先验证的三个问题假设。</p>
+        </header>
+        <div class="problem-cards" id="problem-cards"></div>
+        <aside class="context-conclusion">
+          <h3>从“生成界面”到“可交付”，还需要一套<span>可检查的设计过程</span>。</h3>
+          <p>视觉完整只是其中一步。方案还需要覆盖需求、符合规范，并解释关键取舍。Design Agent 的产品机会，是连接这些环节，让每次执行有依据、每次修改可追踪、每个结果可验收。</p>
+        </aside>
+      </div>
+    </section>
+    <div class="design-story" id="design-story">
+      <section class="story-section objective-section" id="project-objectives" aria-label="项目目标">
+        <div class="story-banner">
+          <div class="story-banner-copy"><small>02 / Project Objectives</small><h2>项目目标</h2><p>以终为始，重塑设计交付链路的价值</p></div>
+          <div class="objective-pills">
+            <article><b>提效</b><p>减少重复执行；让可复用的搭建和检查交给 Agent。</p></article>
+            <article><b>降损</b><p>减少信息偏差；让关键规则有出处，变更有记录。</p></article>
+            <article><b>增质</b><p>提升最终交付质量；让页面、状态和规范在交付前得到核验。</p></article>
+          </div>
+        </div>
+        <h2 class="story-title">从单点辅助，走向任务级协作。</h2>
+        <div class="mode-cards"><article><small>Traditional</small><h3>传统模式</h3><p>纯人工流转，重度依赖 PM 文档质量与设计师个人经验。</p></article><i>→</i><article><small>AI Assist</small><h3>AI 辅助</h3><p>单点提效，利用生成式 AI 辅助寻找灵感或生成局部素材。</p></article><i>→</i><article class="agent-card"><small>Agent Workflow</small><h3>Agent 智能体</h3><p>全链路智能承接，理解 PRD 上下文，自动化生成可交付设计稿。</p></article></div>
+      </section>
+      <section class="architecture-band" id="agent-architecture">
+        <div class="arch-aura" aria-hidden="true"><i class="blob-rose"></i><i class="blob-mint"></i><i class="blob-sky"></i><i class="blob-violet"></i><i class="arch-cursor"></i></div>
+        <div class="architecture-canvas">
+        <p class="story-eyebrow">03 / Project Objectives</p><h2 class="story-title">用规则守住边界，让模型处理判断。</h2><p class="story-desc">将复杂设计任务拆成可执行、可验证、可恢复的流程：编排层决定下一步，工作流引擎落实执行，用户确认关键取舍。</p>
+        <div class="layer-guide">
+          <b>协作层<small>目标与确认</small></b><b>编排层<small>决策与执行</small></b>
+          <b>固定流程<small>稳定执行</small></b><b>任务角色<small>按依赖调度</small></b>
+          <b>状态层<small>共享上下文<br>版本与产物</small></b><b>能力支撑<small>按需检索<br>受控调用</small></b>
+          <b>核心原则<small>让自助执行可控</small></b>
+        </div>
+        <div class="agent-board">
+          <svg class="agent-wires" viewBox="0 0 1122 780" fill="none" aria-hidden="true">
+            <g stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3">
+              <path d="M561 84V104 M561 193V213"/>
+              <path d="M561 302V320 M131.25 342V320H990.75V342 M417.75 320V342 M704.25 320V342"/>
+              <path d="M990.75 451V458H704.25V452"/>
+              <path d="m701.25 455 3-4 3 4" stroke-dasharray="none"/>
+              <path d="M561 488V509"/>
+              <path d="M561 648V662 M274.5 679V662H847.5V679"/>
+            </g>
+          </svg>
+          <div class="agent-step">用户 / 产品设计师<small>提出需求 · 补充信息 · 确认范围 · 验收交付</small></div>
+          <div class="agent-step lead-step">总Agent<small>读取任务状态 → 判断信息缺口 → 路由任务 / 请求人工确认</small><img src="./assets/Group 10.svg" alt=""></div>
+          <div class="agent-step">Workflow Engine<small>阶段 Gate · 权限与结构校验、工具执行 · 有限重试 版本检查点</small></div>
+          <div class="agent-roles">
+            <article><img src="./assets/Group 9.svg" alt=""><b>Requirement</b><strong>需求理解</strong><small>提取目标与约束　识别关键缺口</small></article>
+            <article><img src="./assets/Group 8.svg" alt=""><b>Planner</b><strong>任务规划</strong><small>拆分任务与依赖　定义交付产物</small></article>
+            <article><img src="./assets/Group 7.svg" alt=""><b>Designer</b><strong>设计执行</strong><small>选择规范与组件　调用工具生成</small></article>
+            <article><img src="./assets/Group 6.svg" alt=""><b>Reviewer</b><strong>质量检查</strong><small>检查需求覆盖　输出定位与建议</small></article>
+          </div>
+          <p class="role-note">输入：PRD 与用户补充。输出：结构化需求、假设及待确认项。关键缺失先澄清，再更新需求基线。</p>
+          <div class="agent-state"><b>Workflow Engine</b>
+            <div><span>需求基线</span><span>任务与依赖</span><span>流程与页面</span><span>设计版本</span><span>Review 记录</span><span>工具执行状态</span></div>
+            <small>编排层与任务角色通过受控接口读写；保存来源、版本与决策记录。</small>
+          </div>
+          <div class="agent-support">
+            <article><b>Knowledge / RAG</b><strong>提供有来源的依据</strong><small>设计系统与组件库、交互规范、历史方案、产品知识</small></article>
+            <article><b>Tools</b><strong>执行具体操作</strong><small>流程与页面生成 · 组件编辑　规则检查 · 保存与版本恢复</small></article>
+          </div>
+        </div>
+        <div class="agent-principles"><div>
+          <article><b>固定 Workflow</b><p>把确定的步骤写进系统。<br>解析、Schema 校验、保存、权限检查与重试上限。</p></article>
+          <article><b>模型决策</b><p>在边界内处理开放判断。<br>理解需求、规划任务、选择检索与工具、解释问题。</p></article>
+          <article><b>Tool + RAG</b><p>知识给依据，工具做执行。<br>检索结果保留来源；工具参数与返回结果接受校验。</p></article>
+          <article><b>Human-in-the-loop</b><p>关键取舍交还给用户。<br>业务规则缺失、规范冲突、范围变更与最终验收。</p></article>
+        </div></div>
+      </div>
+      </section>
+      <section class="story-section boundary-section" id="decision-boundary" aria-labelledby="boundary-title">
+        <h2 class="story-title" id="boundary-title">三类决策边界</h2>
+        <p class="story-desc">按照任务确定性、风险和开放程度，将执行权分配给 Workflow、模型或用户。</p>
+        <div class="boundary-cards">
+          <article>
+            <h3>固定 Workflow</h3>
+            <p>确定性高．规则明确．可重复执行</p>
+            <button type="button" aria-label="固定 Workflow 详情">详情 <img src="./assets/detail-arrow.svg" width="14" height="14" alt=""></button>
+          </article>
+          <article>
+            <h3>模型决策</h3>
+            <p>开放性高．需要理解、规划与判断</p>
+            <button type="button" aria-label="模型决策详情">详情 <img src="./assets/detail-arrow.svg" width="14" height="14" alt=""></button>
+          </article>
+          <article>
+            <h3>Human Gate</h3>
+            <p>关键风险．业务决策．最终责任</p>
+            <button type="button" aria-label="Human Gate 详情">详情 <img src="./assets/detail-arrow.svg" width="14" height="14" alt=""></button>
+          </article>
+        </div>
+      </section>
+      <section class="rag-band" id="rag-design" aria-labelledby="rag-title">
+        <div class="rag-canvas">
+          <p class="story-eyebrow">RAG design</p>
+          <h2 class="story-title" id="rag-title">RAG 让设计有依据</h2>
+          <p class="story-desc">将专业设计积累，转化为 AI 可调用的资产 ·</p>
+          <div class="rag-hub">检索&amp;核验</div>
+          <svg class="rag-branches" viewBox="0 0 1440 100" fill="none" aria-hidden="true">
+            <defs>
+              <!-- Drawn outward from the hub on entry; reveals the dotted branches below. -->
+              <mask id="rag-reveal" maskUnits="userSpaceOnUse" x="0" y="-10" width="1440" height="120">
+                <g class="rag-draw" stroke="#fff" stroke-width="10" stroke-linecap="round">
+                  <path pathLength="100" d="M720 4Q720 45 670 45H256Q203 45 203 96"/>
+                  <path pathLength="100" d="M720 4Q720 45 670 45H520Q465 45 465 96"/>
+                  <path pathLength="100" d="M720 4V96"/>
+                  <path pathLength="100" d="M720 4Q720 45 770 45H926Q981 45 981 96"/>
+                  <path pathLength="100" d="M720 4Q720 45 770 45H1184Q1238 45 1238 96"/>
+                </g>
+              </mask>
+            </defs>
+            <g mask="url(#rag-reveal)">
+              <g stroke="#b7a7df" stroke-width="1.3" stroke-dasharray="1 3" stroke-linecap="round">
+                <path d="M720 4Q720 45 670 45H256Q203 45 203 96"/>
+                <path d="M520 45Q465 45 465 96M720 4V96"/>
+                <path d="M720 4Q720 45 770 45H1184Q1238 45 1238 96"/>
+                <path d="M926 45Q981 45 981 96"/>
+              </g>
+              <g fill="#ab96ed"><circle cx="720" cy="4" r="2.6"/><circle cx="203" cy="96" r="2.6"/><circle cx="465" cy="96" r="2.6"/><circle cx="720" cy="96" r="2.6"/><circle cx="981" cy="96" r="2.6"/><circle cx="1238" cy="96" r="2.6"/></g>
+            </g>
+            <!-- Light pulses travel from each source up to the hub: retrieval in progress. -->
+            <g class="rag-flow" stroke-width="2" stroke-linecap="round">
+              <path pathLength="100" d="M720 4Q720 45 670 45H256Q203 45 203 96"/>
+              <path pathLength="100" d="M720 4Q720 45 670 45H520Q465 45 465 96"/>
+              <path pathLength="100" d="M720 4V96"/>
+              <path pathLength="100" d="M720 4Q720 45 770 45H926Q981 45 981 96"/>
+              <path pathLength="100" d="M720 4Q720 45 770 45H1184Q1238 45 1238 96"/>
+            </g>
+          </svg>
+          <ul class="rag-sources">
+            <li tabindex="0" aria-label="业务知识" aria-describedby="rag-business"><img src="./assets/业务知识.svg" alt="">业务知识
+              <div class="rag-panel" id="rag-business" role="tooltip"><strong>构建产品知识</strong><ul><li>业务规则</li><li>专业术语</li><li>权限</li><li>...</li></ul></div>
+            </li>
+            <li tabindex="0" aria-label="设计规范" aria-describedby="rag-standards"><img src="./assets/设计规范.svg" alt="">设计规范
+              <div class="rag-panel" id="rag-standards" role="tooltip"><strong>构建基础品牌认知</strong><ul><li>LOGO · 色彩</li><li>VI 规范 · 品牌图形</li><li>PPT · 字体</li><li>IP · 品牌手册 ...</li></ul></div>
+            </li>
+            <li tabindex="0" aria-label="组件/资产" aria-describedby="rag-components"><img src="./assets/组件资产.svg" alt="">组件/资产
+              <div class="rag-panel" id="rag-components" role="tooltip"><strong>可复用成熟结构与交互</strong><ul><li>UI 组件</li><li>布局框架</li><li>应用场景规范</li><li>模块组合应用法则 ...</li></ul></div>
+            </li>
+            <li tabindex="0" aria-label="基础素材" aria-describedby="rag-materials"><img src="./assets/基础素材.svg" alt="">基础素材
+              <div class="rag-panel" id="rag-materials" role="tooltip"><strong>满足多场景视觉表达需求</strong><ul><li>图标</li><li>缺省图</li><li>色彩背景</li><li>纹理背景 ...</li></ul></div>
+            </li>
+            <li tabindex="0" aria-label="历史案例" aria-describedby="rag-cases"><img src="./assets/历史案例.svg" alt="">历史案例
+              <div class="rag-panel" id="rag-cases" role="tooltip"><strong>复杂业务已落地方案</strong><ul><li>线上页面</li><li>历史设计资产</li><li>相似场景</li><li>...</li></ul></div>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="story-section skill-section" id="skill-library" aria-labelledby="skill-library-title">
+        <p class="story-eyebrow">Reusable Design Capability</p>
+        <h2 class="story-title" id="skill-library-title">Skill Library</h2>
+        <p class="story-desc">将高频、稳定的设计方法封装为可复用 Skill。Agent 根据不同任务动态组合能力，把个人经验转化为可调用、可复用的设计资产。</p>
+        <div class="library-stage" aria-label="设计技能卡片"></div>
+      </section>
+      <div class="state-intro">
+        <header class="state-showcase-heading">
+          <p>Conversation State Design</p>
+          <h2 id="state-showcase-title">八种对话状态</h2>
+          <span>从首次相识到长期协作，为 Lulu 在每个关键时刻定义该说什么、怎么说、下一步给什么，让体验在顺利、模糊、受阻与越界时都保持可预期。</span>
+        </header>
+      </div>
+      <div class="state-scroller">
+      <section class="state-showcase" id="identity-showcase" aria-labelledby="state-showcase-title">
+        <div class="state-viewport" aria-live="polite" aria-label="Lulu 设计状态展示">
+          <div class="state-track">
+            <article class="state-panel">
+              <iframe loading="lazy" title="身份认知态页面" src="./IdentityCard.html"></iframe>
+            </article>
+            <article class="state-panel">
+              <iframe loading="lazy" title="信息查询态页面" src="./知识库检索与来源核验.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-task">
+              <iframe loading="lazy" title="任务执行态页面" src="./任务执行态.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-clarify">
+              <iframe loading="lazy" title="需求模糊态页面" src="./需求模糊态.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-delivery">
+              <iframe loading="lazy" title="成果交付态页面" src="./成果交付态.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-boundary">
+              <iframe loading="lazy" title="边界/拒绝态页面" src="./边界拒绝态.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-failure">
+              <iframe loading="lazy" title="异常/失败态页面" src="./异常失败态.html"></iframe>
+            </article>
+            <article class="state-panel state-panel-companion">
+              <iframe loading="lazy" title="长期陪伴态页面" src="./长期陪伴态.html"></iframe>
+            </article>
+          </div>
+        </div>
+        <nav class="identity-states" role="tablist" aria-label="设计状态">
+          <span class="tab-indicator" aria-hidden="true"></span>
+          <button class="is-selected" role="tab" aria-selected="true" data-page="./IdentityCard.html">身份认知</button>
+          <button role="tab" aria-selected="false" data-page="./知识库检索与来源核验.html">信息查询</button>
+          <button role="tab" aria-selected="false" data-page="./任务执行态.html">任务执行</button>
+          <button role="tab" aria-selected="false" data-page="./需求模糊态.html">需求模糊</button>
+          <button role="tab" aria-selected="false" data-page="./成果交付态.html">成果交付</button>
+          <button role="tab" aria-selected="false" data-page="./边界拒绝态.html">边界/拒绝</button>
+          <button role="tab" aria-selected="false" data-page="./异常失败态.html">异常/失败</button>
+          <button role="tab" aria-selected="false" data-page="./长期陪伴态.html">长期陪伴</button>
+          <span class="tab-progress" aria-hidden="true"><i></i></span>
+        </nav>
+        <p class="state-hint" aria-hidden="true"><span class="state-hint-mouse"><i></i></span><span class="state-hint-text">继续滚动，浏览下一个状态</span><span class="state-hint-count">01 / 08</span></p>
+      </section>
+      </div>
+      <section class="im-section" id="im-bridge" aria-labelledby="im-title">
+        <div class="im-canvas">
+          <p class="story-eyebrow">Cross-end collaboration</p>
+          <h2 class="story-title" id="im-title">跨端协同</h2>
+          <p class="story-desc">打通IM工具，核心场景跨端协同，进度随时可见</p>
+
+          <div class="im-body">
+            <div class="im-scene" aria-label="如流与 Lulu 工作台联动演示">
+              <div class="im-monitor">
+                <div class="im-monitor-screen">
+                  <iframe class="im-generation" src="./gen-flow.html?device=monitor" title="Lulu 生成设计与交付流程演示" loading="lazy"></iframe>
+              <div class="im-desk">
+                <div class="im-desk-bar"><i></i><i></i><i></i><span>Lulu 工作台 · 退款流程优化</span></div>
+                <div class="im-desk-body">
+                  <ol class="im-steps">
+                    <li class="is-done"><b></b>解析PRD</li>
+                    <li class="is-done"><b></b>检索&amp;核验</li>
+                    <li class="im-step-gen"><b></b>生成设计</li>
+                  </ol>
+                  <div class="im-pages">
+                    <div class="im-thumb is-done"><span></span><span></span><span></span><em>首页</em></div>
+                    <div class="im-thumb im-thumb-detail"><span></span><span></span><span></span><em>详情页</em></div>
+                  </div>
+                </div>
+                <p class="im-desk-status"><span class="im-dot"></span><span class="im-desk-text">全部完成，已推送到如流</span></p>
+              </div>
+                </div>
+                <div class="im-stand"></div>
+              </div>
+
+              <div class="im-sync" aria-hidden="true">
+                <span class="im-sync-line"><i></i></span>
+                <span class="im-sync-label">实时同步</span>
+              </div>
+
+              <div class="im-phone">
+                <div class="im-screen">
+                  <p class="im-statusbar" aria-hidden="true"><span>9:41</span><span class="im-signal"><i></i><i></i><i></i></span></p>
+                  <header class="im-chat-head">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 3-5 5 5 5" stroke="#1f2430" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <p><b>Lulu</b></p>
+                  </header>
+                  <div class="im-welcome" aria-hidden="true">
+                    <span class="im-welcome-orb"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14 9.5a2 2 0 0 0 1.3 1.3L21 12.5l-5.7 1.7a2 2 0 0 0-1.3 1.3L12 21.5l-2-6a2 2 0 0 0-1.3-1.3L3 12.5l5.7-1.7a2 2 0 0 0 1.3-1.3L12 3.5Z" fill="url(#im-orb-g)"/><defs><linearGradient id="im-orb-g" x1="3" y1="3" x2="21" y2="21"><stop stop-color="#8b7cf8"/><stop offset="1" stop-color="#5ea9ff"/></linearGradient></defs></svg></span>
+                    <p><b>嗨，我是 Lulu。</b>上传需求，即刻帮你生成设计！</p>
+                  </div>
+                  <div class="im-thread">
+                    <div class="im-msg k-progress" data-msg="push">
+                      <div class="im-msg-inner">
+                        <p class="im-time">14:32</p>
+                        <article class="im-card">
+                          <p class="im-card-tag tag-blue">任务进度</p>
+                          <h4>退款流程优化 · 设计稿</h4>
+                          <div class="im-bar"><i style="width:66%"></i></div>
+                          <p class="im-card-meta"><span>2 / 3</span>正在生成详情页，约 3 分钟</p>
+                          <p class="im-card-link">在电脑上查看 ›</p>
+                        </article>
+                      </div>
+                    </div>
+                    <div class="im-msg k-decision" data-msg="decide">
+                      <div class="im-msg-inner">
+                        <article class="im-card im-card-decide">
+                          <p class="im-card-tag tag-amber"><span class="tag-wait">待确认</span><span class="tag-ok">已确认</span></p>
+                          <h4>百度APP首页优化</h4>
+                          <div class="im-q im-q1">
+                            <p class="im-card-desc">使用哪个平台的设计规范？</p>
+                            <p class="im-option im-option-a"><span>1</span>百度APP<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3L9.5 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+                            <p class="im-option"><span>2</span>百家号</p>
+                            <p class="im-option"><span>3</span>两者都有</p>
+                            <p class="im-option im-option-other"><span>✎</span>都不是，我有其他补充</p>
+                          </div>
+                          <div class="im-q im-q2">
+                            <p class="im-card-desc">改动范围是哪些？</p>
+                            <p class="im-option"><span>1</span>首页</p>
+                            <p class="im-option"><span>2</span>详情页</p>
+                            <p class="im-option im-option-a"><span>3</span>两者都有<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3L9.5 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+                            <p class="im-option im-option-other"><span>✎</span>都不是，我有其他补充</p>
+                          </div>
+                          <p class="im-confirmed">已确认 · 工作台已继续</p>
+                          <span class="im-tap" aria-hidden="true"></span>
+                        </article>
+                      </div>
+                    </div>
+                    <div class="im-msg k-progress" data-msg="done">
+                      <div class="im-msg-inner">
+                        <article class="im-card im-card-done">
+                          <p class="im-card-tag tag-done">已完成</p>
+                          <h4>百度APP首页优化，已全部完成 <span class="im-done-count">2/2</span></h4>
+                          <p class="im-delivered im-open-home" role="button" tabindex="0"><span>1</span>首页<img src="./assets/DeliveryPhoto.svg" alt="首页结果缩略图"></p>
+                          <p class="im-delivered"><span>2</span>详情页<img src="./assets/DeliveryPhoto2.svg" alt="详情页结果缩略图"></p>
+                          <p class="im-card-link">前往电脑端可进行详细编辑</p>
+                        </article>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="im-mobile-composer" aria-label="如流消息输入区">
+                    <span class="im-task-list">任务列表</span>
+                    <div class="im-message-input"><span class="im-input-text">输入消息</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 3h5v5M8 17H3v-5"/></svg></div>
+                    <div class="im-input-tools" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 8q8 4 0 8M10 6q10 6 0 12"/></svg>
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 14q5 6 10 0M8 9h1M15 9h1"/></svg>
+                      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 18 6-7 5 5 3-4 4 6"/><circle cx="16" cy="8" r="1"/></svg>
+                      <span>Aa</span>
+                      <svg viewBox="0 0 24 24"><path d="m5 17 10-13 4 3L9 20 4 21ZM12 20h8"/></svg>
+                      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v2a6 6 0 0 0 12 0v-2M12 19v3M8 22h8"/></svg>
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12"/></svg>
+                    </div>
+                    <i class="im-home-indicator"></i>
+                  </div>
+                  <div class="im-preview" role="dialog" aria-label="首页全屏预览">
+                    <img src="./assets/mobile-home-preview.jpg" alt="百度APP首页预览截图">
+                    <button class="im-preview-close" aria-label="关闭预览"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="1.4"/><path d="m8.8 8.8 6.4 6.4M15.2 8.8l-6.4 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+                  </div>                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="im-copy">
+              <p class="im-copy-label">两个核心场景</p>
+              <ul class="im-points">
+                <li data-focus="progress" tabindex="0">
+                  <h3>进度主动推送</h3>
+                  <p>长任务完成、受阻或需要介入时才推送，不刷屏；卡片直接显示当前阶段、剩余步骤和预计时间，点一下回到工作台查看。</p>
+                  <span class="im-chips"><i>任务执行</i><i>异常/失败</i></span>
+                </li>
+                <li data-focus="decision" tabindex="0">
+                  <h3>决策随手确认</h3>
+                  <p>需要拍板的取舍以选项卡片送达，在如流里一键选择，结果即时同步回工作台，任务不因人不在电脑前而停滞。</p>
+                  <span class="im-chips"><i>任务执行 · 变化可控</i></span>
+                </li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="im-scope">
+            <div><b>如流里做</b><p>通知、确认、查询与预览，几秒内完成的事不必回到电脑前。</p></div>
+            <div><b>回桌面做</b><p>编辑、生成与精细调整，卡片上「在电脑上继续」一键回到原任务。</p></div>
+            <div><b>权限一致</b><p>如流中的可见范围与桌面端一致，敏感内容默认折叠。</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script src="./ContextProblem.js"></script>
+    <script>
+      // Belt and braces: land on the hero unless the URL targets a section or the user moved first.
+      (() => {
+        if (location.hash) return;
+        let moved = false;
+        for (const type of ["wheel", "touchstart", "keydown"]) {
+          addEventListener(type, () => (moved = true), { passive: true, once: true });
+        }
+        const toTop = () => { if (!moved) scrollTo(0, 0); };
+        toTop();
+        addEventListener("load", () => { toTop(); setTimeout(toTop, 150); });
+      })();
+    </script>
+    <script src="./SkillShowcase.js"></script>
+    <script src="./StateTabs.js"></script>
+    <script src="./ImBridge.js"></script>
+    <script src="./ScrollMotion.js"></script>
+    <script>
+      // Replay the capsule drop each time the hero scrolls back into view.
+      (() => {
+        const hero = document.querySelector(".hero");
+        const machine = hero.querySelector(".machine");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let left = false;
+        new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) {
+            left = true;
+            hero.classList.add("is-replaying");
+          } else if (left) {
+            left = false;
+            void hero.offsetWidth;
+            hero.classList.remove("is-replaying");
+          }
+        }, { threshold: 0.15 }).observe(machine);
+      })();
+    </script>
+    <script>
+      // Typewriter placeholder in the hero composer, mirroring the workspace input.
+      (() => {
+        const field = document.querySelector(".hero-screen .composer textarea");
+        const caret = document.querySelector(".hero-screen .typing-caret");
+        if (!field || !caret) return;
+        const prompts = [
+          "上传 PRD 或直接输入你的想法，Lulu 帮你生成设计稿",
+          "试试：把退款流程的 PRD 转成首页和详情页设计稿"
+        ];
+        const measure = document.createElement("canvas").getContext("2d");
+        let index = 0;
+        let length = 0;
+        let deleting = false;
+        let timer = 0;
+
+        const placeCaret = (text) => {
+          const style = getComputedStyle(field);
+          measure.font = `${style.fontSize} ${style.fontFamily}`;
+          caret.style.left = `${field.offsetLeft + measure.measureText(text).width + 2}px`;
+        };
+        const tick = () => {
+          const prompt = Array.from(prompts[index]);
+          length += deleting ? -1 : 1;
+          const text = prompt.slice(0, length).join("");
+          field.placeholder = text;
+          placeCaret(text);
+          let delay = deleting ? 28 : 70 + (/[，。：]/.test(prompt[length - 1]) ? 220 : 0);
+          if (!deleting && length === prompt.length) {
+            deleting = true;
+            delay = 2600;
+          } else if (deleting && length === 0) {
+            deleting = false;
+            index = (index + 1) % prompts.length;
+            delay = 500;
+          }
+          timer = setTimeout(tick, delay);
+        };
+        const start = () => {
+          clearTimeout(timer);
+          if (field.value || document.activeElement === field) return;
+          length = 0;
+          deleting = false;
+          caret.hidden = false;
+          tick();
+        };
+        const stop = () => {
+          clearTimeout(timer);
+          caret.hidden = true;
+          field.placeholder = prompts[index];
+        };
+        field.addEventListener("focus", stop);
+        field.addEventListener("blur", start);
+        field.addEventListener("input", () => { if (field.value) stop(); });
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        field.placeholder = "";
+        timer = setTimeout(start, 1200);
+      })();
+    </script>
+  </body>
+</html>
